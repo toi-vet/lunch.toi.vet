@@ -1,45 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap");
 
 /* ============================================================
    Design tokens — Topicus: yellow + black
    ============================================================ */
 
 :root {
-  --yellow:        #f8e800;
-  --yellow-dark:   #e0d000;
-  --black:         #0a0a0a;
-  --black-soft:    #1a1a1a;
-  --gray:          #3d3d3d;
-  --gray-2:        #6b6b6b;
-  --gray-3:        #aaaaaa;
-  --white:         #ffffff;
-  --border:        rgba(0,0,0,.13);
-  --veg:           #1a7a30;
-  --radius:        0.375rem;
-  --shadow-card:   4px 4px 0 rgba(0,0,0,.85);
-  --shadow-hover:  6px 6px 0 rgba(0,0,0,.85);
-  --font-display:  'Syne', system-ui, sans-serif;
-  --font-body:     'Barlow', system-ui, sans-serif;
-  --font-mono:     'DM Mono', monospace;
+  --yellow: #f8e800;
+  --yellow-dark: #e0d000;
+  --black: #0a0a0a;
+  --black-soft: #1a1a1a;
+  --gray: #3d3d3d;
+  --gray-2: #6b6b6b;
+  --gray-3: #aaaaaa;
+  --white: #ffffff;
+  --border: rgba(0, 0, 0, 0.13);
+  --veg: #1a7a30;
+  --radius: 0.375rem;
+  --shadow-card: 4px 4px 0 rgba(0, 0, 0, 0.85);
+  --shadow-hover: 6px 6px 0 rgba(0, 0, 0, 0.85);
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-mono: "DM Mono", monospace;
 }
 
 /* ============================================================
    Base & Reset
    ============================================================ */
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
 /* ============================================================
    Viewport fill — no scrollbar
    ============================================================ */
 
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -142,13 +147,17 @@ header h1 span.dot {
 .spinner {
   width: 2.25rem;
   height: 2.25rem;
-  border: 3px solid rgba(0,0,0,.15);
+  border: 3px solid rgba(0, 0, 0, 0.15);
   border-top-color: var(--black);
   border-radius: 50%;
   animation: spin 0.65s linear infinite;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 /* ============================================================
    Menu content — fills remaining height, centred
@@ -172,8 +181,12 @@ header h1 span.dot {
   }
 
   /* Current week gets more room */
-  #current-week  { flex: 3; }
-  #upcoming-week { flex: 2; }
+  #current-week {
+    flex: 3;
+  }
+  #upcoming-week {
+    flex: 2;
+  }
 }
 
 /* ============================================================
@@ -265,7 +278,7 @@ section h3:not(.day-menu h3) {
   border: 2px solid var(--black);
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  animation: fadeUp 0.4s cubic-bezier(.22,.68,0,1.15) both;
+  animation: fadeUp 0.4s cubic-bezier(0.22, 0.68, 0, 1.15) both;
   transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
@@ -346,7 +359,7 @@ section h3:not(.day-menu h3) {
 }
 
 #upcoming-week .day-notes {
-  border-top-color: rgba(255,255,255,.1);
+  border-top-color: rgba(255, 255, 255, 0.1);
 }
 
 #upcoming-week .day-notes li {
@@ -354,7 +367,7 @@ section h3:not(.day-menu h3) {
 }
 
 #upcoming-week .menu-item {
-  background-image: radial-gradient(circle, rgba(255,255,255,.15) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
 }
 
 /* ============================================================
@@ -428,15 +441,31 @@ section h3:not(.day-menu h3) {
    ============================================================ */
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.week-col:nth-child(1) .day-menu:nth-child(1) { animation-delay: 0.04s; }
-.week-col:nth-child(1) .day-menu:nth-child(2) { animation-delay: 0.10s; }
-.week-col:nth-child(1) .day-menu:nth-child(3) { animation-delay: 0.17s; }
-.week-col:nth-child(2) .day-menu:nth-child(1) { animation-delay: 0.24s; }
-.week-col:nth-child(2) .day-menu:nth-child(2) { animation-delay: 0.31s; }
+.week-col:nth-child(1) .day-menu:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.week-col:nth-child(1) .day-menu:nth-child(2) {
+  animation-delay: 0.10s;
+}
+.week-col:nth-child(1) .day-menu:nth-child(3) {
+  animation-delay: 0.17s;
+}
+.week-col:nth-child(2) .day-menu:nth-child(1) {
+  animation-delay: 0.24s;
+}
+.week-col:nth-child(2) .day-menu:nth-child(2) {
+  animation-delay: 0.31s;
+}
 
 /* ============================================================
    Focus visibility
@@ -453,21 +482,37 @@ section h3:not(.day-menu h3) {
    ============================================================ */
 
 @media (max-width: 699px) {
-  html, body { height: auto; overflow: auto; }
+  html,
+  body {
+    height: auto;
+    overflow: auto;
+  }
 
-  body { overflow: visible; }
+  body {
+    overflow: visible;
+  }
 
-  header[role="banner"] { padding: 1.5rem 1.25rem 1.25rem; }
-  header h1 { font-size: 2.25rem; }
+  header[role="banner"] {
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
+  header h1 {
+    font-size: 2.25rem;
+  }
 
   #menu-content {
     padding: 1.25rem 1rem 3rem;
     flex: none;
   }
 
-  .week-columns { grid-template-columns: 1fr; }
+  .week-columns {
+    grid-template-columns: 1fr;
+  }
 
-  .day-menu { flex: none; }
+  .day-menu {
+    flex: none;
+  }
 
-  .menu-items { flex: none; }
+  .menu-items {
+    flex: none;
+  }
 }

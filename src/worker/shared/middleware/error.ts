@@ -10,8 +10,5 @@ export function errorHandler(err: Error, c: Context): Response {
     errorType: err.constructor.name,
   });
 
-  return c.json(
-    { error: 'An unexpected error occurred', requestId },
-    500,
-  );
+  return c.json({ error: 'An unexpected error occurred', requestId }, 500);
 }

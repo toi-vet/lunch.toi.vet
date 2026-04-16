@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import { saveWeekMenu } from './command';
+import { describe, expect, it, vi } from 'vitest';
 import type { WeekMenu } from '../../shared/types';
+import { saveWeekMenu } from './command';
 
 const WEEK_MENU: WeekMenu = {
   weekId: '2026-W14',
@@ -10,7 +10,7 @@ const WEEK_MENU: WeekMenu = {
     {
       day: 'maandag',
       items: [
-        { name: 'Soep', price: 1.70, isVegetarian: false },
+        { name: 'Soep', price: 1.7, isVegetarian: false },
         { name: 'Broodje', price: 2.18, isVegetarian: true },
       ],
       notes: ['No Waste Monday'],
@@ -54,15 +54,16 @@ describe('saveWeekMenu', () => {
     const db = makeD1Stub();
     await saveWeekMenu(db, WEEK_MENU);
     const stmts = (db as unknown as { _statements: { sql: string }[] })._statements;
-    expect(stmts[0]!.sql).toMatch(/INSERT OR REPLACE INTO weeks/i);
+    expect(stmts[0]?.sql).toMatch(/INSERT OR REPLACE INTO weeks/i);
   });
 
   it('second statement is DELETE FROM menu_items for the week', async () => {
     const db = makeD1Stub();
     await saveWeekMenu(db, WEEK_MENU);
-    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })._statements;
-    expect(stmts[1]!.sql).toMatch(/DELETE FROM menu_items/i);
-    expect(stmts[1]!.bindings[0]).toBe('2026-W14');
+    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })
+      ._statements;
+    expect(stmts[1]?.sql).toMatch(/DELETE FROM menu_items/i);
+    expect(stmts[1]?.bindings[0]).toBe('2026-W14');
   });
 
   it('returns correct itemCount (items + notes rows)', async () => {
@@ -75,26 +76,29 @@ describe('saveWeekMenu', () => {
   it('stores note rows with name="" and price=0 (BR-U09)', async () => {
     const db = makeD1Stub();
     await saveWeekMenu(db, WEEK_MENU);
-    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })._statements;
+    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })
+      ._statements;
     const noteStmt = stmts.find((s) => s.bindings[5] === 'No Waste Monday');
     expect(noteStmt).toBeDefined();
-    expect(noteStmt!.bindings[2]).toBe('');   // name = ''
-    expect(noteStmt!.bindings[3]).toBe(0);    // price = 0
+    expect(noteStmt?.bindings[2]).toBe(''); // name = ''
+    expect(noteStmt?.bindings[3]).toBe(0); // price = 0
   });
 
   it('stores vegetarian items with is_vegetarian=1', async () => {
     const db = makeD1Stub();
     await saveWeekMenu(db, WEEK_MENU);
-    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })._statements;
+    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })
+      ._statements;
     const vegStmt = stmts.find((s) => s.bindings[2] === 'Broodje');
-    expect(vegStmt!.bindings[4]).toBe(1);
+    expect(vegStmt?.bindings[4]).toBe(1);
   });
 
   it('stores non-vegetarian items with is_vegetarian=0', async () => {
     const db = makeD1Stub();
     await saveWeekMenu(db, WEEK_MENU);
-    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })._statements;
+    const stmts = (db as unknown as { _statements: { sql: string; bindings: unknown[] }[] })
+      ._statements;
     const nonVegStmt = stmts.find((s) => s.bindings[2] === 'Soep');
-    expect(nonVegStmt!.bindings[4]).toBe(0);
+    expect(nonVegStmt?.bindings[4]).toBe(0);
   });
 });

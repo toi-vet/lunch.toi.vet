@@ -41,9 +41,7 @@ export function getWeekWindow(now: Date): { currentWeekId: string; upcomingWeekI
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMonday),
     );
   } else {
-    referenceDate = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    );
+    referenceDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   }
 
   const nextWeek = new Date(referenceDate);

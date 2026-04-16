@@ -1,6 +1,3 @@
-// @ts-check
-'use strict';
-
 /**
  * Shared inline menu editor — used by both admin.js and history.js.
  * Provides DOM rendering and data collection for the day-section editor.
@@ -59,7 +56,7 @@ export function renderItemRow(item) {
     </td>`;
 
   const nameInput = /** @type {HTMLInputElement} */ (tr.querySelector('.item-name-input'));
-  const vegInput  = /** @type {HTMLInputElement} */ (tr.querySelector('.item-veg-input'));
+  const vegInput = /** @type {HTMLInputElement} */ (tr.querySelector('.item-veg-input'));
 
   nameInput.addEventListener('input', () => {
     if (nameImpliesVegetarian(nameInput.value)) vegInput.checked = true;
@@ -122,7 +119,10 @@ export function renderDaySection(dayMenu) {
   const notesInput = document.createElement('textarea');
   notesInput.className = 'notes-input';
   notesInput.dataset.testid = `notes-input-${dayMenu.day}`;
-  notesInput.setAttribute('aria-label', `Opmerkingen voor ${DAY_LABELS[dayMenu.day] ?? dayMenu.day}`);
+  notesInput.setAttribute(
+    'aria-label',
+    `Opmerkingen voor ${DAY_LABELS[dayMenu.day] ?? dayMenu.day}`,
+  );
   notesInput.value = dayMenu.notes.join('\n');
   notesDiv.appendChild(notesLabel);
   notesDiv.appendChild(notesInput);
@@ -147,17 +147,20 @@ export function collectEditedMenu(weekMeta) {
     let rowError = false;
 
     for (const row of section.querySelectorAll('tr[data-testid="item-row"]')) {
-      const nameInput  = /** @type {HTMLInputElement} */ (row.querySelector('.item-name-input'));
+      const nameInput = /** @type {HTMLInputElement} */ (row.querySelector('.item-name-input'));
       const priceInput = /** @type {HTMLInputElement} */ (row.querySelector('.item-price-input'));
-      const vegInput   = /** @type {HTMLInputElement} */ (row.querySelector('.item-veg-input'));
+      const vegInput = /** @type {HTMLInputElement} */ (row.querySelector('.item-veg-input'));
 
-      const name  = nameInput.value.trim();
-      const price = parseFloat(priceInput.value);
+      const name = nameInput.value.trim();
+      const price = Number.parseFloat(priceInput.value);
 
       nameInput.classList.toggle('input--invalid', name.length === 0);
-      priceInput.classList.toggle('input--invalid', isNaN(price) || price < 0 || price > 99.99);
+      priceInput.classList.toggle(
+        'input--invalid',
+        Number.isNaN(price) || price < 0 || price > 99.99,
+      );
 
-      if (name.length === 0 || isNaN(price) || price < 0 || price > 99.99) {
+      if (name.length === 0 || Number.isNaN(price) || price < 0 || price > 99.99) {
         rowError = true;
       } else {
         items.push({ name, price, isVegetarian: vegInput.checked });
@@ -167,7 +170,10 @@ export function collectEditedMenu(weekMeta) {
     if (rowError) hasError = true;
 
     const notesInput = /** @type {HTMLTextAreaElement} */ (section.querySelector('.notes-input'));
-    const notes = notesInput.value.split('\n').map((n) => n.trim()).filter((n) => n.length > 0);
+    const notes = notesInput.value
+      .split('\n')
+      .map((n) => n.trim())
+      .filter((n) => n.length > 0);
 
     days.push({ day, items, notes });
   }

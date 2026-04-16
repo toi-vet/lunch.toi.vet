@@ -1,6 +1,3 @@
-// @ts-check
-'use strict';
-
 /**
  * Browser-side menu image preprocessing and OCR.
  *
@@ -37,7 +34,7 @@ function isRealLine(/** @type {string} */ text) {
 function cleanLine(/** @type {string} */ text) {
   return text
     .replace(/(\d+[.,]\d{2})\s+\S{1,2}\s*$/, '$1') // trailing noise after price
-    .replace(/^[^a-zA-Z]+/, '');                     // leading non-letter chars
+    .replace(/^[^a-zA-Z]+/, ''); // leading non-letter chars
 }
 
 /**
@@ -82,14 +79,36 @@ function findColumnGap(data, width, height) {
     smoothed[x] = sum / (height * 5);
   }
 
-  const lo = Math.floor(width * 0.30);
-  const hi = Math.floor(width * 0.70);
-  let peak = Math.floor(width / 2);
-  let peakVal = 0;
+  const lo = Math.floor(width * 0.35);
+  const hi = Math.floor(width * 0.65);
+
+  // Find the maximum brightness in the search band.
+  // Menus with a white gap between columns produce a clear brightness peak (≥244).
+  // Menus with a dark divider line produce a brightness valley — the maximum never
+  // reaches that threshold, so we fall back to finding the minimum instead.
+  let maxVal = 0;
   for (let x = lo; x < hi; x++) {
-    if (smoothed[x] > peakVal) {
-      peakVal = smoothed[x];
-      peak = x;
+    if (smoothed[x] > maxVal) maxVal = smoothed[x];
+  }
+
+  let peak = Math.floor(width / 2);
+  if (maxVal >= 244) {
+    // Bright-gap: use position of maximum brightness
+    let peakVal = 0;
+    for (let x = lo; x < hi; x++) {
+      if (smoothed[x] > peakVal) {
+        peakVal = smoothed[x];
+        peak = x;
+      }
+    }
+  } else {
+    // Dark-divider: use position of minimum brightness
+    let minVal = Infinity;
+    for (let x = lo; x < hi; x++) {
+      if (smoothed[x] < minVal) {
+        minVal = smoothed[x];
+        peak = x;
+      }
     }
   }
   return peak;
@@ -117,7 +136,8 @@ function prepareRegion(bitmap, left, top, colWidth, height) {
   // Greyscale + normalize
   const imgData = cropCtx.getImageData(0, 0, colWidth, height);
   const px = imgData.data;
-  let minVal = 255, maxVal = 0;
+  let minVal = 255;
+  let maxVal = 0;
   for (let i = 0; i < px.length; i += 4) {
     const g = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
     px[i] = px[i + 1] = px[i + 2] = g;
@@ -126,14 +146,16 @@ function prepareRegion(bitmap, left, top, colWidth, height) {
   }
   const range = maxVal - minVal || 1;
   for (let i = 0; i < px.length; i += 4) {
-    const v = Math.round((px[i] - minVal) / range * 255);
+    const v = Math.round(((px[i] - minVal) / range) * 255);
     px[i] = px[i + 1] = px[i + 2] = v;
   }
   cropCtx.putImageData(imgData, 0, 0);
 
   // 2× upscale
   const scaledCanvas = new OffscreenCanvas(colWidth * 2, height * 2);
-  const scaledCtx = /** @type {OffscreenCanvasRenderingContext2D} */ (scaledCanvas.getContext('2d'));
+  const scaledCtx = /** @type {OffscreenCanvasRenderingContext2D} */ (
+    scaledCanvas.getContext('2d')
+  );
   scaledCtx.imageSmoothingEnabled = true;
   scaledCtx.imageSmoothingQuality = 'high';
   scaledCtx.drawImage(cropCanvas, 0, 0, colWidth * 2, height * 2);
@@ -204,12 +226,17 @@ export async function ocrMenuImage(file, worker, onProgress) {
     const columnGap = findColumnGap(data, width, height);
 
     onProgress?.(0);
-    const leftText = await ocrColumn(bitmap, leftCrop, 0, columnGap - leftCrop, height, worker,
-      ['maandag', 'dinsdag', 'woensdag']);
+    const leftText = await ocrColumn(bitmap, leftCrop, 0, columnGap - leftCrop, height, worker, [
+      'maandag',
+      'dinsdag',
+      'woensdag',
+    ]);
 
     onProgress?.(50);
-    const rightText = await ocrColumn(bitmap, columnGap, 0, width - columnGap, height, worker,
-      ['donderdag', 'vrijdag']);
+    const rightText = await ocrColumn(bitmap, columnGap, 0, width - columnGap, height, worker, [
+      'donderdag',
+      'vrijdag',
+    ]);
 
     onProgress?.(100);
     return `${leftText}\n\n${rightText}`;

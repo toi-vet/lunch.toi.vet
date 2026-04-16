@@ -1,19 +1,10 @@
-// @ts-check
-'use strict';
-
+import { collectEditedMenu, renderDaySection } from './editor.js';
 import { ocrMenuImage } from './ocr-menu.js';
-import {
-  nameImpliesVegetarian,
-  escapeHtml,
-  renderDaySection,
-  renderItemRow,
-  collectEditedMenu,
-} from './editor.js';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
-const DAY_LABELS = {
+const _DAY_LABELS = {
   maandag: 'Maandag',
   dinsdag: 'Dinsdag',
   woensdag: 'Woensdag',
@@ -22,12 +13,22 @@ const DAY_LABELS = {
 };
 
 const DUTCH_MONTHS = [
-  'Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni',
-  'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December',
+  'Januari',
+  'Februari',
+  'Maart',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Augustus',
+  'September',
+  'Oktober',
+  'November',
+  'December',
 ];
 
 // In-memory application state
-let appState = {
+const appState = {
   /** @type {'idle'|'processing'|'preview'|'saving'|'success'|'error'} */
   status: 'idle',
   /** @type {object|null} Parsed/edited weekMenu */
@@ -44,8 +45,14 @@ let appState = {
  * @param {'idle'|'processing'|'preview'|'saving'|'success'|'error'} state
  */
 function showState(state) {
-  for (const id of ['idle-state', 'processing-state', 'preview-state',
-                     'saving-state', 'success-state', 'error-state']) {
+  for (const id of [
+    'idle-state',
+    'processing-state',
+    'preview-state',
+    'saving-state',
+    'success-state',
+    'error-state',
+  ]) {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
   }
@@ -76,7 +83,10 @@ async function handleFileSelected(file) {
   const errorEl = document.getElementById('file-error');
   const error = validateFile(file);
   if (error) {
-    if (errorEl) { errorEl.textContent = error; errorEl.hidden = false; }
+    if (errorEl) {
+      errorEl.textContent = error;
+      errorEl.hidden = false;
+    }
     return;
   }
   if (errorEl) errorEl.hidden = true;
@@ -89,7 +99,9 @@ async function handleFileSelected(file) {
 async function startOcr(file) {
   showState('processing');
 
-  const progressEl = /** @type {HTMLProgressElement|null} */ (document.getElementById('ocr-progress'));
+  const progressEl = /** @type {HTMLProgressElement|null} */ (
+    document.getElementById('ocr-progress')
+  );
   const labelEl = document.getElementById('ocr-progress-label');
 
   let terminated = false;
@@ -238,12 +250,11 @@ function formatWeekInfo(weekMenu) {
 function formatDateRange(startIso, endIso) {
   const s = new Date(`${startIso}T00:00:00Z`);
   const e = new Date(`${endIso}T00:00:00Z`);
-  const sy = s.getUTCFullYear(), ey = e.getUTCFullYear();
+  const sy = s.getUTCFullYear();
+  const ey = e.getUTCFullYear();
   const sm = `${s.getUTCDate()} ${DUTCH_MONTHS[s.getUTCMonth()]}`;
   const em = `${e.getUTCDate()} ${DUTCH_MONTHS[e.getUTCMonth()]}`;
-  return sy !== ey
-    ? `${sm} ${sy} \u2013 ${em} ${ey}`
-    : `${sm} \u2013 ${em}`;
+  return sy !== ey ? `${sm} ${sy} \u2013 ${em} ${ey}` : `${sm} \u2013 ${em}`;
 }
 
 /** @param {string} msg */
@@ -273,7 +284,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Drag and drop
-  dropZone?.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-zone--over'); });
+  dropZone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('drop-zone--over');
+  });
   dropZone?.addEventListener('dragleave', () => dropZone.classList.remove('drop-zone--over'));
   dropZone?.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -284,13 +298,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Keyboard activation of drop zone
   dropZone?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput?.click(); }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput?.click();
+    }
   });
 
   cancelBtn?.addEventListener('click', () => appState.cancelOcr?.());
-  restartBtn?.addEventListener('click', () => { appState.weekMenu = null; showState('idle'); });
+  restartBtn?.addEventListener('click', () => {
+    appState.weekMenu = null;
+    showState('idle');
+  });
   confirmBtn?.addEventListener('click', saveMenu);
-  newMenuBtn?.addEventListener('click', () => { appState.weekMenu = null; showState('idle'); });
+  newMenuBtn?.addEventListener('click', () => {
+    appState.weekMenu = null;
+    showState('idle');
+  });
   retryBtn?.addEventListener('click', () => {
     showState(appState.errorReturnState === 'preview' && appState.weekMenu ? 'preview' : 'idle');
     appState.errorReturnState = 'idle';

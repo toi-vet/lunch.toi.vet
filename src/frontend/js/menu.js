@@ -1,10 +1,17 @@
-// @ts-check
-'use strict';
-
 /** @type {string[]} */
 const DUTCH_MONTHS = [
-  'Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni',
-  'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December',
+  'Januari',
+  'Februari',
+  'Maart',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Augustus',
+  'September',
+  'Oktober',
+  'November',
+  'December',
 ];
 
 /** @type {string[]} */
@@ -17,7 +24,9 @@ const DAY_LABELS = {
 };
 
 /** Maps JS getDay() (0=Sun) to Dutch day keys, null for weekend. */
-const TODAY_KEY = [null, 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', null][new Date().getDay()];
+const TODAY_KEY = [null, 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', null][
+  new Date().getDay()
+];
 
 /**
  * Shows exactly one of: loading | error | empty | content.

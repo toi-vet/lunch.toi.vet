@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createApp } from '../../index';
 import type { Env } from '../../shared/types';
 
@@ -36,7 +36,7 @@ describe('GET /api/menu', () => {
     const app = createApp(makeEnv([MENU_ROW]));
     const res = await app.request('/api/menu');
     expect(res.status).toBe(200);
-    const body = await res.json() as Record<string, unknown>;
+    const body = (await res.json()) as Record<string, unknown>;
     expect(Object.keys(body)).toContain('currentWeek');
     expect(Object.keys(body)).toContain('upcomingWeek');
   });
@@ -51,7 +51,7 @@ describe('GET /api/menu', () => {
     const app = createApp(makeEnv([]));
     const res = await app.request('/api/menu');
     expect(res.status).toBe(200);
-    const body = await res.json() as { currentWeek: unknown; upcomingWeek: unknown };
+    const body = (await res.json()) as { currentWeek: unknown; upcomingWeek: unknown };
     expect(body.currentWeek).toBeNull();
     expect(body.upcomingWeek).toBeNull();
   });

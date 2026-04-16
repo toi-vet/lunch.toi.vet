@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { Hono } from 'hono';
+import { describe, expect, it } from 'vitest';
 import { securityMiddleware } from './security';
 
 const ALLOWED_ORIGIN = 'https://lunch.toi.vet';
@@ -34,7 +34,9 @@ describe('securityMiddleware — security headers', () => {
   it('sets all 5 required security headers on public route', async () => {
     const app = buildApp();
     const res = await app.request('/', {}, mockEnv as never);
-    expect(res.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+    expect(res.headers.get('Strict-Transport-Security')).toBe(
+      'max-age=31536000; includeSubDomains',
+    );
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
     expect(res.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
@@ -100,6 +102,6 @@ describe('securityMiddleware — rate limiting', () => {
     );
     expect(res.status).toBe(429);
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body['error']).toBe('Too many requests');
+    expect(body.error).toBe('Too many requests');
   });
 });

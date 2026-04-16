@@ -1,11 +1,27 @@
-import type { ParseResult, ParseError, WeekMenu, DayMenu, MenuItem, DayOfWeek } from '../../shared/types';
+import type {
+  DayMenu,
+  DayOfWeek,
+  MenuItem,
+  ParseError,
+  ParseResult,
+  WeekMenu,
+} from '../../shared/types';
 import { DAY_ORDER } from '../../shared/types';
 import { getWeekId } from '../get-menu/logic';
 
 const DUTCH_MONTHS: Record<string, number> = {
-  januari: 1, februari: 2, maart: 3, april: 4,
-  mei: 5, juni: 6, juli: 7, augustus: 8,
-  september: 9, oktober: 10, november: 11, december: 12,
+  januari: 1,
+  februari: 2,
+  maart: 3,
+  april: 4,
+  mei: 5,
+  juni: 6,
+  juli: 7,
+  augustus: 8,
+  september: 9,
+  oktober: 10,
+  november: 11,
+  december: 12,
 };
 
 const DAY_HEADERS = new Set<string>(['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag']);
@@ -22,14 +38,16 @@ const DATE_PATTERN = /datum[:\s]+(\d{1,2})\s+(\w+)\s+(?:t\/m|tm)\s+(\d{1,2})\s+(
  */
 export function parseOcrText(text: string): ParseResult {
   const errors: ParseError[] = [];
-  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
 
   const dayLines = new Map<DayOfWeek, string[]>();
   let currentDay: DayOfWeek | null = null;
   let dateLine: string | null = null;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
+  for (const line of lines) {
     // Strip non-alpha chars for header matching (handles OCR noise like "MAANDAG:" or "MAANDAG ")
     const normalized = line.toLowerCase().replace(/[^a-z]/g, '');
 
@@ -41,14 +59,18 @@ export function parseOcrText(text: string): ParseResult {
     } else if (DATE_PATTERN.test(line)) {
       dateLine = line;
     } else if (currentDay !== null) {
-      dayLines.get(currentDay)!.push(line);
+      dayLines.get(currentDay)?.push(line);
     }
     // Lines before first day header are discarded (decorative title text)
   }
 
   const weekDates = dateLine ? parseDateLine(dateLine) : null;
   if (!weekDates) {
-    errors.push({ line: 0, rawText: dateLine ?? '', reason: 'No valid date line found — week_id cannot be determined' });
+    errors.push({
+      line: 0,
+      rawText: dateLine ?? '',
+      reason: 'No valid date line found — week_id cannot be determined',
+    });
     return { success: false, errors };
   }
 
@@ -75,21 +97,23 @@ export function parseOcrText(text: string): ParseResult {
   return { success: true, weekMenu, errors };
 }
 
-function parseDateLine(line: string): { weekId: string; weekStart: string; weekEnd: string } | null {
+function parseDateLine(
+  line: string,
+): { weekId: string; weekStart: string; weekEnd: string } | null {
   const match = DATE_PATTERN.exec(line);
   if (!match) return null;
 
   const [, startDayStr, startMonthStr, endDayStr, endMonthStr] = match;
 
-  const startMonth = DUTCH_MONTHS[startMonthStr!.toLowerCase()];
-  const endMonth = DUTCH_MONTHS[endMonthStr!.toLowerCase()];
+  const startMonth = DUTCH_MONTHS[startMonthStr?.toLowerCase()];
+  const endMonth = DUTCH_MONTHS[endMonthStr?.toLowerCase()];
   if (!startMonth || !endMonth) return null;
 
   const year = new Date().getUTCFullYear();
   const endYear = endMonth < startMonth ? year + 1 : year;
 
-  const startDate = new Date(Date.UTC(year, startMonth - 1, Number(startDayStr!)));
-  const endDate = new Date(Date.UTC(endYear, endMonth - 1, Number(endDayStr!)));
+  const startDate = new Date(Date.UTC(year, startMonth - 1, Number(startDayStr ?? '')));
+  const endDate = new Date(Date.UTC(endYear, endMonth - 1, Number(endDayStr ?? '')));
 
   return {
     weekId: getWeekId(startDate),
@@ -107,13 +131,12 @@ function parseDayLines(lines: string[]): {
   const notes: string[] = [];
   const lineErrors: ParseError[] = [];
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
+  for (const line of lines) {
     const match = ITEM_PATTERN.exec(line);
 
     if (match) {
-      const rawName = match[1]!.trim();
-      const price = parseFloat(match[2]!.replace(',', '.'));
+      const rawName = match[1]?.trim();
+      const price = Number.parseFloat(match[2]?.replace(',', '.'));
       const isVegetarian = /\(v\)/i.test(rawName);
       const name = rawName.replace(/\s*\(v\)\s*/gi, '').trim();
       items.push({ name, price, isVegetarian });

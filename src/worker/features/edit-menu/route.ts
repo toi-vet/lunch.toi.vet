@@ -1,8 +1,8 @@
 import type { Context } from 'hono';
 import type { Env, WeekMenu } from '../../shared/types';
 import { DAY_ORDER } from '../../shared/types';
-import { listWeeks, getWeek } from './query';
-import { updateWeekMenu, deleteWeek } from './command';
+import { deleteWeek, updateWeekMenu } from './command';
+import { getWeek, listWeeks } from './query';
 
 const WEEK_ID_PATTERN = /^\d{4}-W\d{2}$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -49,7 +49,9 @@ export async function updateMenuHistoryHandler(c: Context<{ Bindings: Env }>): P
     return c.json({ error: 'Invalid week ID format' }, 400);
   }
 
-  const body = await c.req.json<{ weekMenu?: unknown }>().catch(() => ({})) as { weekMenu?: unknown };
+  const body = (await c.req.json<{ weekMenu?: unknown }>().catch(() => ({}))) as {
+    weekMenu?: unknown;
+  };
   const validationError = validateWeekMenu(body.weekMenu);
   if (validationError) {
     return c.json({ error: validationError }, 400);
@@ -104,29 +106,29 @@ function validateWeekMenu(value: unknown): string | null {
   if (!value || typeof value !== 'object') return 'weekMenu is required';
   const wm = value as Record<string, unknown>;
 
-  if (typeof wm['weekId'] !== 'string' || !WEEK_ID_PATTERN.test(wm['weekId'])) {
+  if (typeof wm.weekId !== 'string' || !WEEK_ID_PATTERN.test(wm.weekId)) {
     return 'weekMenu.weekId must match YYYY-WNN format';
   }
-  if (typeof wm['weekStartDate'] !== 'string' || !ISO_DATE_PATTERN.test(wm['weekStartDate'])) {
+  if (typeof wm.weekStartDate !== 'string' || !ISO_DATE_PATTERN.test(wm.weekStartDate)) {
     return 'weekMenu.weekStartDate must be YYYY-MM-DD';
   }
-  if (typeof wm['weekEndDate'] !== 'string' || !ISO_DATE_PATTERN.test(wm['weekEndDate'])) {
+  if (typeof wm.weekEndDate !== 'string' || !ISO_DATE_PATTERN.test(wm.weekEndDate)) {
     return 'weekMenu.weekEndDate must be YYYY-MM-DD';
   }
-  if (!Array.isArray(wm['days'])) return 'weekMenu.days must be an array';
+  if (!Array.isArray(wm.days)) return 'weekMenu.days must be an array';
 
-  for (const day of wm['days'] as unknown[]) {
+  for (const day of wm.days as unknown[]) {
     if (!day || typeof day !== 'object') return 'each day must be an object';
     const d = day as Record<string, unknown>;
-    if (typeof d['day'] !== 'string' || !VALID_DAYS.has(d['day'])) {
-      return `invalid day: ${String(d['day'])}`;
+    if (typeof d.day !== 'string' || !VALID_DAYS.has(d.day)) {
+      return `invalid day: ${String(d.day)}`;
     }
-    if (!Array.isArray(d['items'])) return 'day.items must be an array';
-    for (const item of d['items'] as unknown[]) {
+    if (!Array.isArray(d.items)) return 'day.items must be an array';
+    for (const item of d.items as unknown[]) {
       const err = validateMenuItem(item);
       if (err) return err;
     }
-    if (!Array.isArray(d['notes'])) return 'day.notes must be an array';
+    if (!Array.isArray(d.notes)) return 'day.notes must be an array';
   }
 
   return null;
@@ -136,16 +138,16 @@ function validateMenuItem(value: unknown): string | null {
   if (!value || typeof value !== 'object') return 'each item must be an object';
   const item = value as Record<string, unknown>;
 
-  if (typeof item['name'] !== 'string' || item['name'].trim().length === 0) {
+  if (typeof item.name !== 'string' || item.name.trim().length === 0) {
     return 'item.name must be a non-empty string';
   }
-  if (item['name'].length > MAX_ITEM_NAME_LENGTH) {
+  if (item.name.length > MAX_ITEM_NAME_LENGTH) {
     return `item.name exceeds maximum length of ${MAX_ITEM_NAME_LENGTH}`;
   }
-  if (typeof item['price'] !== 'number' || item['price'] < 0 || item['price'] > 99.99) {
+  if (typeof item.price !== 'number' || item.price < 0 || item.price > 99.99) {
     return 'item.price must be a number between 0 and 99.99';
   }
-  if (typeof item['isVegetarian'] !== 'boolean') {
+  if (typeof item.isVegetarian !== 'boolean') {
     return 'item.isVegetarian must be a boolean';
   }
 

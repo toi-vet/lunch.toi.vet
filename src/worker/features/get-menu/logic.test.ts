@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { getWeekId, getWeekWindow } from './logic';
 
 describe('getWeekId', () => {
@@ -51,14 +51,14 @@ describe('getWeekWindow', () => {
     expect(result.upcomingWeekId).toBe('2026-W15');
   });
 
-  it('Saturday → rolls forward to next Monday\'s week (BR-01)', () => {
+  it("Saturday → rolls forward to next Monday's week (BR-01)", () => {
     // Saturday 2026-04-04 → next Monday 2026-04-06 → W15; upcoming = W16
     const result = getWeekWindow(new Date('2026-04-04T10:00:00Z'));
     expect(result.currentWeekId).toBe('2026-W15');
     expect(result.upcomingWeekId).toBe('2026-W16');
   });
 
-  it('Sunday → rolls forward to next Monday\'s week (BR-01)', () => {
+  it("Sunday → rolls forward to next Monday's week (BR-01)", () => {
     // Sunday 2026-04-05 → next Monday 2026-04-06 → W15; upcoming = W16
     const result = getWeekWindow(new Date('2026-04-05T10:00:00Z'));
     expect(result.currentWeekId).toBe('2026-W15');
@@ -72,9 +72,7 @@ describe('getWeekWindow', () => {
   });
 
   it('currentWeekId and upcomingWeekId are always different', () => {
-    const dates = [
-      '2026-03-30', '2026-04-01', '2026-04-03', '2026-04-04', '2026-04-05',
-    ];
+    const dates = ['2026-03-30', '2026-04-01', '2026-04-03', '2026-04-04', '2026-04-05'];
     for (const d of dates) {
       const result = getWeekWindow(new Date(`${d}T12:00:00Z`));
       expect(result.currentWeekId).not.toBe(result.upcomingWeekId);

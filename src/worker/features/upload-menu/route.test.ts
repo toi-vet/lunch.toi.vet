@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../index';
 import type { Env } from '../../shared/types';
 
@@ -30,7 +30,7 @@ const VALID_WEEK_MENU = {
   days: [
     {
       day: 'maandag',
-      items: [{ name: 'Soep', price: 1.70, isVegetarian: true }],
+      items: [{ name: 'Soep', price: 1.7, isVegetarian: true }],
       notes: [],
     },
   ],
@@ -50,7 +50,7 @@ describe('POST /api/admin/menu/preview', () => {
   it('returns 200 with weekMenu and parseErrors for valid OCR text', async () => {
     const res = await post('/api/admin/menu/preview', { ocrText: VALID_OCR }, makeEnv());
     expect(res.status).toBe(200);
-    const body = await res.json() as { weekMenu: unknown; parseErrors: unknown[] };
+    const body = (await res.json()) as { weekMenu: unknown; parseErrors: unknown[] };
     expect(body.weekMenu).toBeDefined();
     expect(Array.isArray(body.parseErrors)).toBe(true);
   });
@@ -66,7 +66,11 @@ describe('POST /api/admin/menu/preview', () => {
   });
 
   it('returns 422 when OCR text has no parseable content', async () => {
-    const res = await post('/api/admin/menu/preview', { ocrText: 'lorem ipsum dolor sit amet' }, makeEnv());
+    const res = await post(
+      '/api/admin/menu/preview',
+      { ocrText: 'lorem ipsum dolor sit amet' },
+      makeEnv(),
+    );
     expect(res.status).toBe(422);
   });
 
@@ -81,7 +85,7 @@ describe('POST /api/admin/menu', () => {
   it('returns 200 with weekId and itemCount for valid weekMenu', async () => {
     const res = await post('/api/admin/menu', { weekMenu: VALID_WEEK_MENU }, makeEnv());
     expect(res.status).toBe(200);
-    const body = await res.json() as { weekId: string; itemCount: number };
+    const body = (await res.json()) as { weekId: string; itemCount: number };
     expect(body.weekId).toBe('2026-W14');
     expect(typeof body.itemCount).toBe('number');
   });
@@ -92,29 +96,45 @@ describe('POST /api/admin/menu', () => {
   });
 
   it('returns 400 for invalid weekId format', async () => {
-    const res = await post('/api/admin/menu', {
-      weekMenu: { ...VALID_WEEK_MENU, weekId: 'not-a-week' },
-    }, makeEnv());
+    const res = await post(
+      '/api/admin/menu',
+      {
+        weekMenu: { ...VALID_WEEK_MENU, weekId: 'not-a-week' },
+      },
+      makeEnv(),
+    );
     expect(res.status).toBe(400);
   });
 
   it('returns 400 for item price out of range', async () => {
-    const res = await post('/api/admin/menu', {
-      weekMenu: {
-        ...VALID_WEEK_MENU,
-        days: [{ day: 'maandag', items: [{ name: 'X', price: 150, isVegetarian: false }], notes: [] }],
+    const res = await post(
+      '/api/admin/menu',
+      {
+        weekMenu: {
+          ...VALID_WEEK_MENU,
+          days: [
+            { day: 'maandag', items: [{ name: 'X', price: 150, isVegetarian: false }], notes: [] },
+          ],
+        },
       },
-    }, makeEnv());
+      makeEnv(),
+    );
     expect(res.status).toBe(400);
   });
 
   it('returns 400 for empty item name', async () => {
-    const res = await post('/api/admin/menu', {
-      weekMenu: {
-        ...VALID_WEEK_MENU,
-        days: [{ day: 'maandag', items: [{ name: '', price: 1.70, isVegetarian: false }], notes: [] }],
+    const res = await post(
+      '/api/admin/menu',
+      {
+        weekMenu: {
+          ...VALID_WEEK_MENU,
+          days: [
+            { day: 'maandag', items: [{ name: '', price: 1.7, isVegetarian: false }], notes: [] },
+          ],
+        },
       },
-    }, makeEnv());
+      makeEnv(),
+    );
     expect(res.status).toBe(400);
   });
 });

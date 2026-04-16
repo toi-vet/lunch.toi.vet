@@ -82,7 +82,7 @@
   background: #c0392b;
   color: var(--white);
   border-color: #c0392b;
-  box-shadow: 3px 3px 0 rgba(0,0,0,.6);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
 }
 
 /* ── Load more ─────────────────────────────────────────────── */

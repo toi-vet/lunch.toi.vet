@@ -1,4 +1,4 @@
-import type { WeekMenu, DayMenu, MenuItem, DayOfWeek } from '../../shared/types';
+import type { DayMenu, DayOfWeek, MenuItem, WeekMenu } from '../../shared/types';
 import { DAY_ORDER } from '../../shared/types';
 
 const PAGE_SIZE = 10;
@@ -60,8 +60,8 @@ export async function listWeeks(db: D1Database, page: number): Promise<HistoryLi
       .bind(PAGE_SIZE, offset),
   ]);
 
-  const total = (countResult!.results?.[0] as { total: number } | undefined)?.total ?? 0;
-  const rows = (listResult!.results ?? []) as WeekListRow[];
+  const total = (countResult?.results?.[0] as { total: number } | undefined)?.total ?? 0;
+  const rows = (listResult?.results ?? []) as WeekListRow[];
 
   return {
     weeks: rows.map((r) => ({
@@ -141,7 +141,8 @@ function assembleWeekMenu(weekId: string, rows: MenuItemRow[]): WeekMenu {
     }
   }
 
-  const firstRow = rows[0]!;
+  const [firstRow] = rows;
+  if (!firstRow) throw new Error('assembleWeekMenu called with empty rows');
   const days = DAY_ORDER.filter((d) => dayMap.has(d)).map((d) => dayMap.get(d) as DayMenu);
 
   return {

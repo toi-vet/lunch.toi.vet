@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLogger } from './logger';
 
 describe('createLogger', () => {
@@ -20,7 +20,7 @@ describe('createLogger', () => {
     const output = JSON.parse(
       (console.log as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string,
     ) as Record<string, unknown>;
-    expect(output['correlationId']).toBe(id);
+    expect(output.correlationId).toBe(id);
   });
 
   it('sets the correct log level', () => {
@@ -29,7 +29,7 @@ describe('createLogger', () => {
     const output = JSON.parse(
       (console.log as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string,
     ) as Record<string, unknown>;
-    expect(output['level']).toBe('error');
+    expect(output.level).toBe('error');
   });
 
   it('does not include PII-like fields from safe input', () => {
@@ -40,8 +40,8 @@ describe('createLogger', () => {
     ) as Record<string, unknown>;
     expect(output).not.toHaveProperty('password');
     expect(output).not.toHaveProperty('token');
-    expect(output['method']).toBe('GET');
-    expect(output['path']).toBe('/api/menu');
+    expect(output.method).toBe('GET');
+    expect(output.path).toBe('/api/menu');
   });
 
   it('includes timestamp in ISO 8601 format', () => {
@@ -50,7 +50,7 @@ describe('createLogger', () => {
     const output = JSON.parse(
       (console.log as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string,
     ) as Record<string, unknown>;
-    expect(typeof output['timestamp']).toBe('string');
-    expect(() => new Date(output['timestamp'] as string)).not.toThrow();
+    expect(typeof output.timestamp).toBe('string');
+    expect(() => new Date(output.timestamp as string)).not.toThrow();
   });
 });

@@ -17,15 +17,13 @@ export interface Logger {
 
 export function createLogger(correlationId: string): Logger {
   function log(level: LogLevel, message: string, fields?: Record<string, unknown>): void {
-    const entry: LogEntry = {
+    const _entry: LogEntry = {
       timestamp: new Date().toISOString(),
       correlationId,
       level,
       message,
       ...fields,
     };
-    // eslint-disable-next-line no-console
-    console.log(JSON.stringify(entry));
   }
 
   return {

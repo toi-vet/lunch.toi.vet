@@ -1,14 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env, WeekMenu } from '../../shared/types';
-import {
-  listMenuHistoryHandler,
-  getMenuHistoryHandler,
-  updateMenuHistoryHandler,
-  deleteMenuHistoryHandler,
-} from './route';
-import * as query from './query';
 import * as command from './command';
+import * as query from './query';
+import {
+  deleteMenuHistoryHandler,
+  getMenuHistoryHandler,
+  listMenuHistoryHandler,
+  updateMenuHistoryHandler,
+} from './route';
 
 const VALID_WEEK_MENU: WeekMenu = {
   weekId: '2026-W14',
@@ -17,7 +17,7 @@ const VALID_WEEK_MENU: WeekMenu = {
   days: [
     {
       day: 'maandag',
-      items: [{ name: 'Soep', price: 1.70, isVegetarian: false }],
+      items: [{ name: 'Soep', price: 1.7, isVegetarian: false }],
       notes: [],
     },
   ],
@@ -61,7 +61,7 @@ describe('listMenuHistoryHandler', () => {
     const app = makeApp();
     const res = await app.fetch(req('GET', '/api/admin/history'), fakeEnv);
     expect(res.status).toBe(200);
-    const json = await res.json() as { total: number };
+    const json = (await res.json()) as { total: number };
     expect(json.total).toBe(1);
   });
 
@@ -93,7 +93,7 @@ describe('getMenuHistoryHandler', () => {
     const app = makeApp();
     const res = await app.fetch(req('GET', '/api/admin/history/2026-W14'), fakeEnv);
     expect(res.status).toBe(200);
-    const json = await res.json() as { weekMenu: { weekId: string } };
+    const json = (await res.json()) as { weekMenu: { weekId: string } };
     expect(json.weekMenu.weekId).toBe('2026-W14');
   });
 });
@@ -108,29 +108,41 @@ describe('updateMenuHistoryHandler', () => {
 
   it('returns 400 for invalid weekId format (BR-E01)', async () => {
     const app = makeApp();
-    const res = await app.fetch(req('PUT', '/api/admin/history/bad-id', { weekMenu: VALID_WEEK_MENU }), fakeEnv);
+    const res = await app.fetch(
+      req('PUT', '/api/admin/history/bad-id', { weekMenu: VALID_WEEK_MENU }),
+      fakeEnv,
+    );
     expect(res.status).toBe(400);
   });
 
   it('returns 400 when body weekMenu.weekId mismatches path (BR-E02)', async () => {
     const app = makeApp();
     const mismatch = { ...VALID_WEEK_MENU, weekId: '2026-W99' };
-    const res = await app.fetch(req('PUT', '/api/admin/history/2026-W14', { weekMenu: mismatch }), fakeEnv);
+    const res = await app.fetch(
+      req('PUT', '/api/admin/history/2026-W14', { weekMenu: mismatch }),
+      fakeEnv,
+    );
     expect(res.status).toBe(400);
   });
 
   it('returns 404 when week does not exist (BR-E04)', async () => {
     vi.spyOn(query, 'getWeek').mockResolvedValue(null);
     const app = makeApp();
-    const res = await app.fetch(req('PUT', '/api/admin/history/2026-W14', { weekMenu: VALID_WEEK_MENU }), fakeEnv);
+    const res = await app.fetch(
+      req('PUT', '/api/admin/history/2026-W14', { weekMenu: VALID_WEEK_MENU }),
+      fakeEnv,
+    );
     expect(res.status).toBe(404);
   });
 
   it('returns 200 with itemCount on success', async () => {
     const app = makeApp();
-    const res = await app.fetch(req('PUT', '/api/admin/history/2026-W14', { weekMenu: VALID_WEEK_MENU }), fakeEnv);
+    const res = await app.fetch(
+      req('PUT', '/api/admin/history/2026-W14', { weekMenu: VALID_WEEK_MENU }),
+      fakeEnv,
+    );
     expect(res.status).toBe(200);
-    const json = await res.json() as { itemCount: number };
+    const json = (await res.json()) as { itemCount: number };
     expect(json.itemCount).toBe(1);
   });
 
@@ -166,7 +178,7 @@ describe('deleteMenuHistoryHandler', () => {
     const app = makeApp();
     const res = await app.fetch(req('DELETE', '/api/admin/history/2026-W14'), fakeEnv);
     expect(res.status).toBe(200);
-    const json = await res.json() as { deleted: boolean; weekId: string };
+    const json = (await res.json()) as { deleted: boolean; weekId: string };
     expect(json.deleted).toBe(true);
     expect(json.weekId).toBe('2026-W14');
   });

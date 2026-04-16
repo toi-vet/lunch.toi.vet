@@ -846,3 +846,146 @@ exports[`parseOcrText — OCR fixture snapshots > parses example-menu-5.ocr.txt 
   },
 }
 `;
+
+exports[`parseOcrText — OCR fixture snapshots > parses example-menu-6.ocr.txt 1`] = `
+{
+  "errors": [],
+  "success": true,
+  "weekMenu": {
+    "days": [
+      {
+        "day": "maandag",
+        "items": [],
+        "notes": [
+          "Groentesoep met ballen 1.7",
+          "Toscaanse tomatensoep (v) 1.7",
+          "Broodje eiersalade (v) 21",
+          "Piccolo ossenworst 2.1",
+          "Luxe broodje Rosbief met ei Ell",
+          "Wrap kip saté salade 3.3",
+          "Maaltijdsalade oude kaas (v) 4.9",
+          "Baquette ham honing mosterd saus 5.4",
+        ],
+      },
+      {
+        "day": "dinsdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Broodje kaas tomaat",
+            "price": 2.16,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Piccolo zuivelspread paprika",
+            "price": 2.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "luxe broodje gehaktbal",
+            "price": 3.16,
+          },
+        ],
+        "notes": [
+          "Franse uiensoep (v) 1.7(",
+          "Minestronesoep (v) 1.7",
+          "Wrap kipfilet 3.3",
+          "Maaltijdsalade Caesar kip 4.9",
+          "Vlamtosti 3.6!",
+        ],
+      },
+      {
+        "day": "woensdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Kerriesoep",
+            "price": 1.71,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Kaassoep",
+            "price": 1.71,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje zalmfilet",
+            "price": 3.14,
+          },
+        ],
+        "notes": [
+          "Broodje grilligroentes veganistisch 2.1",
+          "Piccolo eiersalade (v) 2.1",
+          "Wrap oude kaas augurk(v) 3.3",
+          "Maaltijdsalade zalmfilet 5.4",
+          "Tosti rauwe ham pesto 3.6!",
+        ],
+      },
+      {
+        "day": "donderdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Asperge soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Tomatensoep met ballen",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Broodje geitenkaas",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo kipfilet, dressing, paprika",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje Coburgerham met ei",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap zalmsalade",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Maaltijdsalade Italiaans",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Broodje bal met saté saus",
+            "price": 5.4,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "vrijdag",
+        "items": [],
+        "notes": [
+          "No-Waste Friday! %",
+          "j Fijn weekend toegewenst! ER",
+          "team Appél catering Â",
+          "Het weekmenu is ter indicatie. Om U",
+          "verspilling tegen te gaan of door andere EF",
+          "omstandigheden kan er afgeweken 5",
+          "worden van het menu. 4",
+          "EETSMAKELIJK",
+          "ey EEN FIJNE DAG! 3%",
+        ],
+      },
+    ],
+    "weekEndDate": "2026-04-17",
+    "weekId": "2026-W16",
+    "weekStartDate": "2026-04-13",
+  },
+}
+`;

@@ -1,22 +1,22 @@
 import { Hono } from 'hono';
-import type { Env } from './shared/types';
+import {
+  deleteMenuHistoryHandler,
+  getMenuHistoryHandler,
+  listMenuHistoryHandler,
+  updateMenuHistoryHandler,
+} from './features/edit-menu/route';
+import { getMenuHandler } from './features/get-menu/route';
+import { previewMenuHandler, saveMenuHandler } from './features/upload-menu/route';
 import { createLogger } from './shared/lib/logger';
 import { errorHandler } from './shared/middleware/error';
 import { securityMiddleware } from './shared/middleware/security';
-import { getMenuHandler } from './features/get-menu/route';
-import { previewMenuHandler, saveMenuHandler } from './features/upload-menu/route';
-import {
-  listMenuHistoryHandler,
-  getMenuHistoryHandler,
-  updateMenuHistoryHandler,
-  deleteMenuHistoryHandler,
-} from './features/edit-menu/route';
+import type { Env } from './shared/types';
 
 type Variables = {
   correlationId: string;
 };
 
-export function createApp(env: Env): Hono<{ Bindings: Env; Variables: Variables }> {
+export function createApp(_env: Env): Hono<{ Bindings: Env; Variables: Variables }> {
   const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 
   // Error handler — catches all unhandled errors from handlers

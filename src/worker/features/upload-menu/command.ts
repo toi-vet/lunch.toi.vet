@@ -18,7 +18,9 @@ export async function saveWeekMenu(db: D1Database, weekMenu: WeekMenu): Promise<
       .bind(weekId, weekStartDate, weekEndDate, now),
 
     // Delete all existing items for this week (full replace — BR-U08)
-    db.prepare('DELETE FROM menu_items WHERE week_id = ?').bind(weekId),
+    db
+      .prepare('DELETE FROM menu_items WHERE week_id = ?')
+      .bind(weekId),
   ];
 
   let itemCount = 0;
@@ -32,7 +34,16 @@ export async function saveWeekMenu(db: D1Database, weekMenu: WeekMenu): Promise<
                (week_id, day, name, price, is_vegetarian, notes, sort_order, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           )
-          .bind(weekId, day.day, item.name, item.price, item.isVegetarian ? 1 : 0, null, itemCount++, now),
+          .bind(
+            weekId,
+            day.day,
+            item.name,
+            item.price,
+            item.isVegetarian ? 1 : 0,
+            null,
+            itemCount++,
+            now,
+          ),
       );
     }
 

@@ -14,12 +14,12 @@ function isAdminPath(path: string): boolean {
 export async function securityMiddleware(
   c: Context<{ Bindings: Env }>,
   next: Next,
-): Promise<Response | void> {
+): Promise<Response | undefined> {
   const path = new URL(c.req.url).pathname;
 
   // Rate limit admin upload endpoints — checked before body parsing (BR-U14)
-  const isAdminPost = c.req.method === 'POST' &&
-    (path === '/api/admin/menu' || path === '/api/admin/menu/preview');
+  const isAdminPost =
+    c.req.method === 'POST' && (path === '/api/admin/menu' || path === '/api/admin/menu/preview');
   if (isAdminPost) {
     const { success } = await c.env.RATE_LIMITER.limit({
       key: c.req.header('cf-connecting-ip') ?? 'unknown',
@@ -56,7 +56,9 @@ export async function securityMiddleware(
   c.header('X-Frame-Options', 'DENY');
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
 
-  const correlationId = (c as unknown as { get(key: string): unknown }).get('correlationId') as string | undefined;
+  const correlationId = (c as unknown as { get(key: string): unknown }).get('correlationId') as
+    | string
+    | undefined;
   if (correlationId) {
     c.header('X-Request-Id', correlationId);
   }

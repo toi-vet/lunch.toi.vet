@@ -7,13 +7,7 @@ export interface Env {
 
 export type DayOfWeek = 'maandag' | 'dinsdag' | 'woensdag' | 'donderdag' | 'vrijdag';
 
-export const DAY_ORDER: DayOfWeek[] = [
-  'maandag',
-  'dinsdag',
-  'woensdag',
-  'donderdag',
-  'vrijdag',
-];
+export const DAY_ORDER: DayOfWeek[] = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag'];
 
 export interface MenuItem {
   name: string;

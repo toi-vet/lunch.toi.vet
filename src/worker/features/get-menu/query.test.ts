@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { getWeekMenus } from './query';
 
 // Minimal D1Database stub for unit tests
@@ -42,19 +42,20 @@ describe('getWeekMenus', () => {
     const result = await getWeekMenus(db, ['2026-W14', '2026-W15']);
 
     expect(result.has('2026-W14')).toBe(true);
-    const week = result.get('2026-W14')!;
+    const week = result.get('2026-W14');
+    if (!week) throw new Error('expected 2026-W14 in result');
     expect(week.weekId).toBe('2026-W14');
     expect(week.weekStartDate).toBe('2026-03-30');
     expect(week.days).toHaveLength(1);
-    expect(week.days[0]!.day).toBe('maandag');
-    expect(week.days[0]!.items).toHaveLength(1);
-    expect(week.days[0]!.items[0]).toEqual({ name: 'Soep', price: 1.7, isVegetarian: false });
+    expect(week.days[0]?.day).toBe('maandag');
+    expect(week.days[0]?.items).toHaveLength(1);
+    expect(week.days[0]?.items[0]).toEqual({ name: 'Soep', price: 1.7, isVegetarian: false });
   });
 
   it('maps is_vegetarian=1 to isVegetarian:true', async () => {
     const db = makeD1Stub([{ ...BASE_ROW, is_vegetarian: 1 }]);
     const result = await getWeekMenus(db, ['2026-W14']);
-    expect(result.get('2026-W14')!.days[0]!.items[0]!.isVegetarian).toBe(true);
+    expect(result.get('2026-W14')?.days[0]?.items[0]?.isVegetarian).toBe(true);
   });
 
   it('sorts days in DAY_ORDER regardless of row order (BR-04)', async () => {
@@ -65,7 +66,7 @@ describe('getWeekMenus', () => {
     ];
     const db = makeD1Stub(rows);
     const result = await getWeekMenus(db, ['2026-W14']);
-    const days = result.get('2026-W14')!.days.map((d) => d.day);
+    const days = result.get('2026-W14')?.days.map((d) => d.day);
     expect(days).toEqual(['maandag', 'woensdag', 'vrijdag']);
   });
 
@@ -77,7 +78,7 @@ describe('getWeekMenus', () => {
     ];
     const db = makeD1Stub(rows);
     const result = await getWeekMenus(db, ['2026-W14']);
-    const notes = result.get('2026-W14')!.days[0]!.notes;
+    const notes = result.get('2026-W14')?.days[0]?.notes;
     expect(notes).toEqual(['No Waste Friday', 'Speciale actie']);
   });
 

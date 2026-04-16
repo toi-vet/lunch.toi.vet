@@ -17,7 +17,9 @@ export async function updateWeekMenu(db: D1Database, weekMenu: WeekMenu): Promis
       .bind(weekStartDate, weekEndDate, weekId),
 
     // Full replace: delete all existing items (BR-E11)
-    db.prepare('DELETE FROM menu_items WHERE week_id = ?').bind(weekId),
+    db
+      .prepare('DELETE FROM menu_items WHERE week_id = ?')
+      .bind(weekId),
   ];
 
   let sortOrder = 0;
@@ -31,7 +33,16 @@ export async function updateWeekMenu(db: D1Database, weekMenu: WeekMenu): Promis
                (week_id, day, name, price, is_vegetarian, notes, sort_order, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           )
-          .bind(weekId, day.day, item.name, item.price, item.isVegetarian ? 1 : 0, null, sortOrder++, now),
+          .bind(
+            weekId,
+            day.day,
+            item.name,
+            item.price,
+            item.isVegetarian ? 1 : 0,
+            null,
+            sortOrder++,
+            now,
+          ),
       );
     }
 

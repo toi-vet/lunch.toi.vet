@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { Hono } from 'hono';
+import { describe, expect, it } from 'vitest';
 import type { Env } from '../types';
 import { errorHandler } from './error';
 
@@ -34,7 +34,7 @@ describe('errorHandler', () => {
     const res = await app.request('/boom');
     expect(res.status).toBe(500);
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body['error']).toBe('An unexpected error occurred');
+    expect(body.error).toBe('An unexpected error occurred');
   });
 
   it('does not expose stack trace or internal details in response', async () => {
@@ -58,6 +58,6 @@ describe('errorHandler', () => {
 
     const res = await app.request('/err');
     const body = (await res.json()) as Record<string, unknown>;
-    expect(body['requestId']).toBe('test-correlation');
+    expect(body.requestId).toBe('test-correlation');
   });
 });

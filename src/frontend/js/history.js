@@ -1,12 +1,19 @@
-// @ts-check
-'use strict';
-
-import { renderDaySection, collectEditedMenu } from './editor.js';
+import { collectEditedMenu, renderDaySection } from './editor.js';
 
 /** @type {string[]} */
 const DUTCH_MONTHS = [
-  'Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni',
-  'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December',
+  'Januari',
+  'Februari',
+  'Maart',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Augustus',
+  'September',
+  'Oktober',
+  'November',
+  'December',
 ];
 
 // ─── App state ────────────────────────────────────────────────────────────────
@@ -233,7 +240,11 @@ async function saveEditedWeek() {
  */
 async function confirmDeleteWeek(weekId, rowEl) {
   const weekLabel = `week ${weekId.split('-W')[1]}`;
-  if (!confirm(`Weet je zeker dat je het menu voor ${weekLabel} wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`)) {
+  if (
+    !confirm(
+      `Weet je zeker dat je het menu voor ${weekLabel} wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`,
+    )
+  ) {
     return;
   }
 
@@ -270,7 +281,9 @@ function showSuccessFlash(msg) {
   if (!el) return;
   el.textContent = msg;
   el.hidden = false;
-  setTimeout(() => { el.hidden = true; }, 3000);
+  setTimeout(() => {
+    el.hidden = true;
+  }, 3000);
 }
 
 /**
@@ -280,7 +293,8 @@ function showSuccessFlash(msg) {
 function formatDateRange(startIso, endIso) {
   const s = new Date(`${startIso}T00:00:00Z`);
   const e = new Date(`${endIso}T00:00:00Z`);
-  const sy = s.getUTCFullYear(), ey = e.getUTCFullYear();
+  const sy = s.getUTCFullYear();
+  const ey = e.getUTCFullYear();
   const sm = `${s.getUTCDate()} ${DUTCH_MONTHS[s.getUTCMonth()]}`;
   const em = `${e.getUTCDate()} ${DUTCH_MONTHS[e.getUTCMonth()]}`;
   return sy !== ey ? `${sm} ${sy} \u2013 ${em} ${ey}` : `${sm} \u2013 ${em}`;

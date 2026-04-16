@@ -1,4 +1,4 @@
-import type { WeekMenu, DayMenu, MenuItem, DayOfWeek } from '../../shared/types';
+import type { DayOfWeek, MenuItem, WeekMenu } from '../../shared/types';
 import { DAY_ORDER } from '../../shared/types';
 
 interface MenuItemRow {

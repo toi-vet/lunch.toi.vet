@@ -62,7 +62,7 @@ function isRealLine(text: string): boolean {
 function cleanLine(text: string): string {
   return text
     .replace(/(\d+[.,]\d{2})\s+\S{1,2}\s*$/, '$1') // trailing noise after price
-    .replace(/^[^a-zA-Z]+/, '');                     // leading non-letter chars
+    .replace(/^[^a-zA-Z]+/, ''); // leading non-letter chars
 }
 
 /** Preprocess a cropped region: greyscale, normalize, 2× upscale. */
@@ -99,7 +99,7 @@ function findGroupStartIndices(lines: TextLine[]): number[] {
   if (lines.length === 0) return [];
   const starts = [0];
   for (let i = 1; i < lines.length; i++) {
-    if ((lines[i].y0 - lines[i - 1].y0) > SECTION_GAP_THRESHOLD) {
+    if (lines[i].y0 - lines[i - 1].y0 > SECTION_GAP_THRESHOLD) {
       starts.push(i);
     }
   }
@@ -158,14 +158,36 @@ async function findColumnGap(imagePath: string, width: number, height: number): 
     smoothed[x] = sum / (height * 5);
   }
 
-  const lo = Math.floor(width * 0.30);
-  const hi = Math.floor(width * 0.70);
-  let peak = Math.floor(width / 2);
-  let peakVal = 0;
+  const lo = Math.floor(width * 0.35);
+  const hi = Math.floor(width * 0.65);
+
+  // Find the maximum brightness in the search band.
+  // Menus with a white gap between columns produce a clear brightness peak (≥244).
+  // Menus with a dark divider line produce a brightness valley — the maximum never
+  // reaches that threshold, so we fall back to finding the minimum instead.
+  let maxVal = 0;
   for (let x = lo; x < hi; x++) {
-    if ((smoothed[x] ?? 0) > peakVal) {
-      peakVal = smoothed[x] ?? 0;
-      peak = x;
+    if ((smoothed[x] ?? 0) > maxVal) maxVal = smoothed[x] ?? 0;
+  }
+
+  let peak = Math.floor(width / 2);
+  if (maxVal >= 244) {
+    // Bright-gap: use position of maximum brightness
+    let peakVal = 0;
+    for (let x = lo; x < hi; x++) {
+      if ((smoothed[x] ?? 0) > peakVal) {
+        peakVal = smoothed[x] ?? 0;
+        peak = x;
+      }
+    }
+  } else {
+    // Dark-divider: use position of minimum brightness
+    let minVal = Infinity;
+    for (let x = lo; x < hi; x++) {
+      if ((smoothed[x] ?? 0) < minVal) {
+        minVal = smoothed[x] ?? 0;
+        peak = x;
+      }
     }
   }
   return peak;
@@ -184,10 +206,12 @@ async function ocrImage(
   const columnGap = await findColumnGap(imagePath, width, height);
 
   const [leftText, rightText] = await Promise.all([
-    ocrColumn(imagePath, leftCrop, 0, columnGap - leftCrop, height, worker,
-      ['maandag', 'dinsdag', 'woensdag']),
-    ocrColumn(imagePath, columnGap, 0, width - columnGap, height, worker,
-      ['donderdag', 'vrijdag']),
+    ocrColumn(imagePath, leftCrop, 0, columnGap - leftCrop, height, worker, [
+      'maandag',
+      'dinsdag',
+      'woensdag',
+    ]),
+    ocrColumn(imagePath, columnGap, 0, width - columnGap, height, worker, ['donderdag', 'vrijdag']),
   ]);
 
   return { text: `${leftText}\n\n${rightText}`, leftCrop, columnGap };
