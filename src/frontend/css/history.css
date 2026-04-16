@@ -1,0 +1,186 @@
+/* ============================================================
+   History page — week list, load more, flash message
+   Inherits all design tokens and base styles from admin.css
+   ============================================================ */
+
+/* ── Week list ─────────────────────────────────────────────── */
+
+.weeks-list {
+  list-style: none;
+  max-width: 52rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.week-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background: var(--white);
+  border: 2px solid var(--black);
+  border-radius: var(--radius);
+  padding: 0.875rem 1.25rem;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.12s ease, transform 0.12s ease;
+}
+
+.week-row:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translate(-1px, -1px);
+}
+
+.week-row__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.week-row__id {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+  flex-shrink: 0;
+}
+
+.week-row__dates {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--gray);
+}
+
+.week-row__count {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--gray-2);
+  flex-shrink: 0;
+}
+
+.week-row__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Delete button — white bg, red-tinted on hover */
+.btn--delete {
+  background: var(--white);
+  color: var(--black);
+  border: 2px solid var(--black);
+}
+
+.btn--delete:hover {
+  background: #c0392b;
+  color: var(--white);
+  border-color: #c0392b;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.6);
+}
+
+/* ── Load more ─────────────────────────────────────────────── */
+
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+  max-width: 52rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Status messages ───────────────────────────────────────── */
+
+.list-success-flash {
+  max-width: 52rem;
+  margin: 0 auto 1.25rem;
+  background: var(--black);
+  color: var(--yellow);
+  border: 2px solid var(--black);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.list-error {
+  max-width: 52rem;
+  margin: 0 auto 1.25rem;
+  background: var(--white);
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.list-empty {
+  max-width: 52rem;
+  margin: 3rem auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--black);
+  opacity: 0.3;
+  text-align: center;
+}
+
+/* ── Loading-week state ────────────────────────────────────── */
+
+#loading-week-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 4rem 1rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* ── Saving state ──────────────────────────────────────────── */
+
+#saving-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 4rem 1rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+/* ── Mobile ────────────────────────────────────────────────── */
+
+@media (max-width: 599px) {
+  .week-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .week-row__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

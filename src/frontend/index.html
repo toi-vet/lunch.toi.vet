@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lunch Menu</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <link rel="stylesheet" href="/css/menu.css" />
+  </head>
+  <body>
+    <header role="banner">
+      <h1>Lunch<span class="dot">.</span>Menu</h1>
+    </header>
+
+    <main id="app" role="main">
+
+      <div id="loading-state" data-testid="loading-state" aria-live="polite" aria-label="Menu laden...">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Laden&hellip;</p>
+      </div>
+
+      <div id="error-state" data-testid="error-state" role="alert" hidden>
+        <p>Kon het menu niet laden. Probeer het later opnieuw.</p>
+      </div>
+
+      <div id="empty-state" data-testid="empty-state" hidden>
+        <p>Geen menu beschikbaar voor deze week.</p>
+      </div>
+
+      <div id="menu-content" data-testid="menu-content" hidden>
+
+        <section id="current-week" data-testid="current-week" aria-labelledby="current-week-heading">
+          <h2 id="current-week-heading" data-testid="current-week-heading"></h2>
+          <!-- Day articles injected by menu.js -->
+        </section>
+
+        <section id="upcoming-week" data-testid="upcoming-week" aria-labelledby="upcoming-week-heading" hidden>
+          <h2 id="upcoming-week-heading">Volgende week</h2>
+          <h3 id="upcoming-week-dates" data-testid="upcoming-week-dates"></h3>
+          <!-- Day articles injected by menu.js -->
+        </section>
+
+      </div>
+
+    </main>
+
+    <script type="module" src="/js/menu.js"></script>
+  </body>
+</html>

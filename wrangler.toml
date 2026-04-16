@@ -1,0 +1,34 @@
+name = "lunch-toi-vet"
+main = "src/worker/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "src/frontend"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lunch-toi-vet-db"
+database_id = "30a6bb7a-d23c-4eda-aa6c-80f8fd2580af"
+
+[[unsafe.bindings]]
+type = "ratelimit"
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[[routes]]
+pattern = "lunch.toi.vet"
+custom_domain = true
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGIN = "https://lunch.toi.vet"
+
+[dev]
+port = 8787
+
+[env.development.vars]
+ENVIRONMENT = "development"
+ALLOWED_ORIGIN = "http://localhost:8787"

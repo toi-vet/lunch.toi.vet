@@ -1,0 +1,848 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parseOcrText — OCR fixture snapshots > parses example-menu-1.ocr.txt 1`] = `
+{
+  "errors": [],
+  "success": true,
+  "weekMenu": {
+    "days": [
+      {
+        "day": "maandag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Asperge soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Champignonsoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "d Veganistisch broodje champignons",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo ham kaas tomaat",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Luxe broodje brie",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap kip kerrie",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Pasta salade kip",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Baquette gehaktbal, kaas, rode ui",
+            "price": 4.98,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "dinsdag",
+        "items": [
+          {
+            "isVegetarian": false,
+            "name": "Ossenstaart soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Kerrie soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Veganistisch broodje spicy mango hum",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Piccolo ei mayodressing",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "luxe broodje gehaktbal honing mosterc",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap zalmfilet",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade Ei, bacon, tomaat",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Kip loempia, Groente loempia",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "woensdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Tomaten groente soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Turkse linzensoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Vegetarisch broodje kip kerrie",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo kipfilet, tomaat",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje gezond, ook vega.",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap ham kaas sellerie",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade green",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Panini Brie",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "donderdag",
+        "items": [
+          {
+            "isVegetarian": false,
+            "name": "Mosterdsoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Vegetarisch broodje roomkaas tomaat",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo kip kerrie",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje huisgemaakte tonijnsalac",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap beenhamsalade",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Maaltijdsalade Feta, rode ui, taugé",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Turkse pizza, sla, knoflooksaus",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "vrijdag",
+        "items": [],
+        "notes": [
+          "VRIJDAG ie",
+          "No-Waste Friday! > *",
+          "Fijn weekend toegewenst! Ë 2",
+          "team Appél catering 9",
+          "Het weekmenu is ter indicatie. Om k",
+          "verspilling tegen te gaan of door andere :",
+          "omstandigheden kan er afgeweken Ds",
+          "worden van het menu. 4",
+        ],
+      },
+    ],
+    "weekEndDate": "2026-04-03",
+    "weekId": "2026-W14",
+    "weekStartDate": "2026-03-30",
+  },
+}
+`;
+
+exports[`parseOcrText — OCR fixture snapshots > parses example-menu-2.ocr.txt 1`] = `
+{
+  "errors": [],
+  "success": true,
+  "weekMenu": {
+    "days": [
+      {
+        "day": "maandag",
+        "items": [
+          {
+            "isVegetarian": false,
+            "name": "Kippensoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Bloemkool/Broccoli soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Vegetarisch broodje roomkaas bieslook",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo ham, beenhamsaus",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "a Luxe broodje zalmfilet roomkaas",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap gehaktbal met saus",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade beenhamsalade",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Turkse pizza, sla, knoflooksaus",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "dinsdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Chinese tomatensoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Courgette komkommersoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Vegetarisch broodje Komijnenkaas",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo tonijnsalade",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "luxe broodje Pastrami",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap ham tuinkruidenspread",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade omelet, spek en kaas",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Tosti kip kaas",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "woensdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Vermecelli soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Minestrone soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Vegetarisch broodje kaas",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo eiersalade bacon",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Luxe broodje Brie",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap kaas en bacon",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade oosterse kip",
+            "price": 3.65,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Shoarmarol",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "donderdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Bospaddenstoelen soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Zoete aardappelsoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Vegetarisch broodje komkommer aioli",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo beenhamsalade",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje zalmsalade",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Wrap fetakaas,rode ui,olijf",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Rundvlees slaatje met ei,broodje,ham,!",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Broodje kroket, ook vega.",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "vrijdag",
+        "items": [],
+        "notes": [
+          "VRIJDAG de",
+          "No-Waste Friday! > *",
+          "Fijn weekend toegewenst! g 2",
+          "team Appél catering 9",
+          "Het weekmenu is ter indicatie. Om k",
+          "verspilling tegen te gaan of door andere :",
+          "omstandigheden kan er afgeweken Ds",
+          "worden van het menu. 4",
+        ],
+      },
+    ],
+    "weekEndDate": "2026-03-20",
+    "weekId": "2026-W12",
+    "weekStartDate": "2026-03-16",
+  },
+}
+`;
+
+exports[`parseOcrText — OCR fixture snapshots > parses example-menu-3.ocr.txt 1`] = `
+{
+  "errors": [],
+  "success": true,
+  "weekMenu": {
+    "days": [
+      {
+        "day": "maandag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "a !| Bospaddenstoelen soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Lente ui soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Veganistisch broodje Hummus mango",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "w Piccolo ham mosterdsaus paprika",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": true,
+            "name": "a Luxe broodje brie",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap kipfilet ‚ paprika, ui",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade Penne, 2 soorten",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "WE] Tosti kaas chorizo",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "dinsdag",
+        "items": [
+          {
+            "isVegetarian": false,
+            "name": "l Thaise currysoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Zoete aardappel soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Ata Vegetarisch broodje geitenkaas honing",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "EA Piccolo kipfilet, paprika, broodje salami",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "luxe broodje hete kip",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap kip saté",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade brie, honing, walnoot (v",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Appél pizza stokbroodje",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "woensdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Chinese tomatensoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Spinazie soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Veganistisch broodje tuinkruidenspreac",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Piccolo ei",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje corned beef",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Wrap oude kaas, augurk",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade rauwe ham",
+            "price": 3.65,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Stokbroodje kruidenboter",
+            "price": 2.45,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "donderdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "Spaanse tomaten paprika soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Vegetarisch broodje kaas tomaat",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo ham kaas",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje gezond, ook vega",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap grillworst",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade tonijn",
+            "price": 4.98,
+          },
+        ],
+        "notes": [
+          "Mais soep (v) 1.70 een",
+          "Broodje bal 3.65 “KN",
+          "VRIJDAG Ge)",
+          "No-Waste Friday! Ss",
+        ],
+      },
+      {
+        "day": "vrijdag",
+        "items": [],
+        "notes": [
+          "Fijn weekend toegewenst! SP",
+          "team Appél catering w",
+          "Het weekmenu is ter indicatie. Om Wi",
+          "verspilling tegen te gaan of door andere #",
+          "omstandigheden kan er afgeweken 4",
+          "worden van het menu. À",
+        ],
+      },
+    ],
+    "weekEndDate": "2026-03-13",
+    "weekId": "2026-W11",
+    "weekStartDate": "2026-03-09",
+  },
+}
+`;
+
+exports[`parseOcrText — OCR fixture snapshots > parses example-menu-4.ocr.txt 1`] = `
+{
+  "errors": [
+    {
+      "line": 0,
+      "rawText": "",
+      "reason": "No valid date line found — week_id cannot be determined",
+    },
+  ],
+  "success": false,
+}
+`;
+
+exports[`parseOcrText — OCR fixture snapshots > parses example-menu-5.ocr.txt 1`] = `
+{
+  "errors": [],
+  "success": true,
+  "weekMenu": {
+    "days": [
+      {
+        "day": "maandag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "a !| Uiensoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Tomatensoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Vegetarisch broodje geitenkaas honing",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "w Piccolo ham kaas sellerie",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "a Luxe broodje Coburgerham ei",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap grillworst met saus",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade Caesar Kip",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "WE) Broodje frikandel met mayo",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "dinsdag",
+        "items": [
+          {
+            "isVegetarian": true,
+            "name": "l Prei soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Ossenstaart soep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Ata Vegetarisch broodje bruchetta",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo paté",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "luxe broodje filet american ui en ei",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Wrap omelet",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Maaltijdsalade ei",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Broodje GRO kroket veganistisch",
+            "price": 3.65,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Broodje rundvlees kroket",
+            "price": 3.65,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "woensdag",
+        "items": [
+          {
+            "isVegetarian": false,
+            "name": "Vergeten groentesoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": false,
+            "name": "kaassoep",
+            "price": 1.7,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Broodje VEGAN kip saté",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Piccolo kipfilet",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje kip kerrie tomaat komkor",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Wrap ham kaas ei",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Maaltijdsalade rauwe ham",
+            "price": 3.65,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Tosti kip saté",
+            "price": 2.45,
+          },
+        ],
+        "notes": [],
+      },
+      {
+        "day": "donderdag",
+        "items": [
+          {
+            "isVegetarian": false,
+            "name": "Vegetarisch broodje oude kaas augurk",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Piccolo eiersalade tomaat",
+            "price": 2.18,
+          },
+          {
+            "isVegetarian": false,
+            "name": "Luxe broodje huisgemaakte tonijn sala",
+            "price": 3.16,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Wrap brie",
+            "price": 3.38,
+          },
+          {
+            "isVegetarian": true,
+            "name": "Maaltijdsalade grieks",
+            "price": 4.98,
+          },
+          {
+            "isVegetarian": false,
+            "name": "SNACK DONDERDAG",
+            "price": 2.45,
+          },
+        ],
+        "notes": [
+          "Mosterd soep (V) 1.70 eee",
+        ],
+      },
+      {
+        "day": "vrijdag",
+        "items": [],
+        "notes": [
+          "VRIJDAG Ea",
+          "No-Waste Friday! se",
+          "riday! ie",
+          "Fijn weekend toegewenst! Sn",
+          "team Appél catering 9",
+          "Het weekmenu is ter indicatie. Om W",
+          "verspilling tegen te gaan of door andere ‘%",
+          "omstandigheden kan er afgeweken ie á",
+          "worden van het menu. Â",
+        ],
+      },
+    ],
+    "weekEndDate": "2026-03-06",
+    "weekId": "2026-W10",
+    "weekStartDate": "2026-03-02",
+  },
+}
+`;

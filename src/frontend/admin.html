@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu Beheer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <!--
+      Tesseract.js v5 — loaded from jsDelivr CDN with SRI integrity hash (BR-U15).
+      To regenerate the hash after a version bump:
+        curl -s https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js \
+          | openssl dgst -sha384 -binary | openssl base64 -A
+      Then prefix with "sha384-" and set as the integrity attribute value.
+    -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"
+      integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <header role="banner">
+      <h1>Menu<span class="dot"></span>Beheer</h1>
+      <nav class="header-nav" aria-label="Beheer navigatie">
+        <a href="/history" class="back-link" data-testid="history-link">Geschiedenis</a>
+        <a href="/" class="back-link" data-testid="back-link">&larr; Terug naar menu</a>
+      </nav>
+    </header>
+
+    <main id="app" role="main">
+
+      <!-- STATE: idle -->
+      <div id="idle-state" data-testid="idle-state">
+        <div id="drop-zone" data-testid="drop-zone"
+             role="button" tabindex="0"
+             aria-label="Sleep een menuafbeelding hierheen of klik om te kiezen">
+          <p class="drop-zone__primary">Sleep een menuafbeelding hierheen</p>
+          <p class="drop-zone__or">of</p>
+          <button id="choose-file-btn" data-testid="choose-file-btn" type="button">
+            Afbeelding kiezen
+          </button>
+          <p class="drop-zone__hint">PNG, JPG of WEBP &middot; max 10 MB</p>
+        </div>
+        <p id="file-error" data-testid="file-error" class="file-error" hidden></p>
+        <input id="file-input" data-testid="file-input"
+               type="file" accept="image/png,image/jpeg,image/webp"
+               aria-hidden="true" hidden />
+      </div>
+
+      <!-- STATE: processing (Tesseract OCR running) -->
+      <div id="processing-state" data-testid="processing-state" hidden>
+        <p>OCR wordt uitgevoerd&hellip;</p>
+        <progress id="ocr-progress" data-testid="ocr-progress"
+                  value="0" max="100" aria-label="OCR voortgang"></progress>
+        <p id="ocr-progress-label" data-testid="ocr-progress-label"
+           aria-live="polite">0%</p>
+        <button id="cancel-ocr-btn" data-testid="cancel-ocr-btn" type="button">
+          Annuleren
+        </button>
+      </div>
+
+      <!-- STATE: preview / edit -->
+      <div id="preview-state" data-testid="preview-state" hidden>
+        <div id="parse-errors-banner" data-testid="parse-errors-banner"
+             class="parse-errors-banner" hidden role="alert">
+          <p>Sommige regels konden niet worden gelezen:</p>
+          <ul id="parse-error-list" data-testid="parse-error-list"></ul>
+        </div>
+
+        <div id="week-info" data-testid="week-info" class="week-info">
+          <span id="week-dates" data-testid="week-dates"></span>
+        </div>
+
+        <div id="days-editor" data-testid="days-editor">
+          <!-- Day sections injected by admin.js -->
+        </div>
+
+        <div class="preview-actions">
+          <button id="restart-btn" data-testid="restart-btn" type="button"
+                  class="btn btn--secondary">
+            Opnieuw
+          </button>
+          <button id="confirm-btn" data-testid="confirm-btn" type="button"
+                  class="btn btn--primary">
+            Bevestigen &amp; Opslaan
+          </button>
+        </div>
+      </div>
+
+      <!-- STATE: saving -->
+      <div id="saving-state" data-testid="saving-state" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p aria-live="polite">Menu wordt opgeslagen&hellip;</p>
+      </div>
+
+      <!-- STATE: success -->
+      <div id="success-state" data-testid="success-state" hidden>
+        <p id="success-message" data-testid="success-message" class="success-message"></p>
+        <button id="new-menu-btn" data-testid="new-menu-btn" type="button"
+                class="btn btn--primary">
+          Nieuw menu uploaden
+        </button>
+      </div>
+
+      <!-- STATE: error -->
+      <div id="error-state" data-testid="error-state" hidden role="alert">
+        <p id="error-message" data-testid="error-message" class="error-message"></p>
+        <button id="retry-btn" data-testid="retry-btn" type="button"
+                class="btn btn--secondary">
+          Opnieuw proberen
+        </button>
+      </div>
+
+    </main>
+
+    <script type="module" src="/js/admin.js"></script>
+  </body>
+</html>

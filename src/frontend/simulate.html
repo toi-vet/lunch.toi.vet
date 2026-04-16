@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIDLC — Mob Development Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200..900;1,9..144,200..900&family=Syne:wght@400..800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f4f4f9;--s1:#ffffff;--s2:#ededf5;--s3:#e5e5f0;
+  --border:#dcdce8;--border2:#c8c8da;
+  --text:#18182e;--muted:#6b6b90;--dim:#b0b0c8;
+  --po:#b45309;--po-d:rgba(180,83,9,.08);--po-b:rgba(180,83,9,.22);
+  --ba:#6d28d9;--ba-d:rgba(109,40,217,.08);--ba-b:rgba(109,40,217,.22);
+  --dev:#047857;--dev-d:rgba(4,120,87,.08);--dev-b:rgba(4,120,87,.22);
+  --ai:#1d4ed8;--ai-d:rgba(29,78,216,.07);--ai-b:rgba(29,78,216,.2);
+  --ok:#16a34a;--warn:#b45309;
+  --df:'Fraunces',Georgia,serif;--ui:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:8px
+}
+
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--ui)}
+
+/* GRAIN */
+body::before{content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:999;opacity:.5}
+
+/* ── APP SHELL ── */
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100vh;overflow:hidden}
+
+/* ── PHASE BAR (top) ── */
+#phase-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:52px;
+  border-bottom:1px solid var(--border);
+  background:rgba(244,244,249,.95);backdrop-filter:blur(12px);
+  position:relative;z-index:10;flex-shrink:0
+}
+#phase-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--ai-b),transparent)}
+
+.phase-crumb{
+  font-family:var(--mono);font-size:14px;color:var(--muted);
+  letter-spacing:.15em;text-transform:uppercase;
+  display:flex;align-items:center;gap:10px
+}
+.phase-crumb .seg{color:var(--muted);transition:color .3s}
+.phase-crumb .seg.active{color:var(--ai)}
+.phase-crumb .sep{color:var(--dim)}
+
+#step-indicator{
+  display:flex;align-items:center;gap:14px
+}
+.step-dots{display:flex;gap:4px}
+.sdot{
+  width:5px;height:5px;border-radius:50%;background:var(--dim);
+  transition:all .3s ease;cursor:pointer
+}
+.sdot.done{background:var(--dim);opacity:.6}
+.sdot.active{background:var(--text);width:20px;border-radius:2px}
+.sdot.q{background:var(--ai-b)}
+.sdot.q.active{background:var(--ai)}
+.step-label{font-family:var(--mono);font-size:14px;color:var(--muted);letter-spacing:.1em}
+
+/* ── MAIN STAGE ── */
+#stage{overflow:hidden;position:relative;display:flex;flex-direction:column}
+
+.frame{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:48px 64px 48px;
+  opacity:0;pointer-events:none;
+  transform:translateX(40px);
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto
+}
+.frame.active{opacity:1!important;transform:translateX(0)!important;pointer-events:auto}
+.frame.exiting{opacity:0;transform:translateX(-40px)}
+
+/* ── ROLE BAR (bottom) ── */
+#role-bar{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;
+  border-top:1px solid var(--border);
+  background:rgba(244,244,249,.98);flex-shrink:0
+}
+.role-cell{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 20px;border-right:1px solid var(--border);
+  transition:background .3s
+}
+.role-cell:last-child{border-right:none}
+.role-cell.active{background:rgba(0,0,0,.02)}
+.role-cell.highlight-po{background:var(--po-d)}
+.role-cell.highlight-ba{background:var(--ba-d)}
+.role-cell.highlight-dev{background:var(--dev-d)}
+.role-cell.highlight-ai{background:var(--ai-d)}
+
+.role-pip{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  transition:all .4s
+}
+.role-pip.pulse{animation:pip-pulse 1.4s ease-in-out infinite}
+@keyframes pip-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+
+.role-name{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;flex-shrink:0}
+.role-status{font-family:var(--mono);font-size:13px;color:var(--muted);transition:color .3s;white-space:nowrap}
+
+.nav-area{
+  display:flex;align-items:center;gap:10px;padding:10px 20px
+}
+#btn-back{
+  font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--muted);
+  background:none;border:1px solid var(--border);border-radius:4px;
+  padding:8px 12px;cursor:pointer;transition:all .2s
+}
+#btn-back:hover:not(:disabled){border-color:var(--border2);color:var(--text)}
+#btn-back:disabled{opacity:.25;cursor:not-allowed}
+
+#btn-next{
+  font-family:var(--mono);font-size:14px;font-weight:400;
+  letter-spacing:.12em;text-transform:uppercase;
+  background:var(--ai-d);border:1px solid var(--ai-b);color:var(--ai);
+  border-radius:4px;padding:9px 18px;cursor:pointer;
+  transition:all .25s;white-space:nowrap
+}
+#btn-next:hover{background:rgba(96,165,250,.2);border-color:var(--ai)}
+#btn-next:disabled{opacity:.3;cursor:not-allowed}
+
+/* ── TYPOGRAPHY ── */
+.label{font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.h1{font-family:var(--df);font-size:clamp(44px,5vw,72px);font-weight:700;line-height:1.03;letter-spacing:-.025em;font-optical-sizing:auto}
+.h1 em{font-style:italic;font-weight:200}
+.h2{font-family:var(--df);font-size:clamp(28px,3vw,42px);font-weight:700;line-height:1.1;letter-spacing:-.02em;font-optical-sizing:auto}
+.body-text{font-size:clamp(18px,1.8vw,22px);line-height:1.6;color:#3a3a58}
+.note-text{font-family:var(--mono);font-size:15px;color:var(--muted);line-height:1.6}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--border2);border-radius:var(--r);padding:24px}
+.card.ai-card{border-color:var(--ai-b);background:var(--ai-d)}
+.card.po-card{border-color:var(--po-b);background:var(--po-d)}
+.card.ba-card{border-color:var(--ba-b);background:var(--ba-d)}
+.card.dev-card{border-color:var(--dev-b);background:var(--dev-d)}
+.card.success{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.07)}
+
+.card-role{font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+.card-q{font-size:clamp(16px,1.6vw,20px);line-height:1.5;color:#3a3a58}
+
+/* ── DISCUSSION PROMPTS ── */
+.disc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+.disc-card{
+  border-radius:var(--r);padding:18px;
+  display:flex;flex-direction:column;gap:10px;
+  transition:all .3s
+}
+.disc-card .disc-role{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:400}
+.disc-card .disc-prompt{font-size:clamp(15px,1.5vw,18px);line-height:1.5;color:#4a4a68}
+
+/* ── TERMINAL / ARTIFACT ── */
+.term{
+  background:#f8f8fc;border:1px solid var(--border2);border-radius:var(--r);
+  padding:18px 22px;font-family:var(--mono);
+  font-size:clamp(13px,1.2vw,16px);line-height:1.8;color:#4a4a6a;
+  flex:1;overflow:auto;white-space:pre
+}
+.term-header{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;background:#eeeef6;border-bottom:1px solid var(--border);
+  border-radius:var(--r) var(--r) 0 0;margin:-18px -22px 14px;
+  font-family:var(--mono);font-size:13px
+}
+.term-dot{width:8px;height:8px;border-radius:50%}
+.term-title{color:var(--muted);letter-spacing:.1em;flex:1;text-align:center}
+.term .hi{color:#1a2a5e}
+.term .ok{color:var(--ok)}
+.term .po{color:var(--po)}
+.term .ba{color:var(--ba)}
+.term .dev{color:var(--dev)}
+.term .dim{color:var(--muted)}
+.term .comment{color:var(--dim);font-style:italic}
+
+/* ── PLAN ITEMS ── */
+.plan-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.plan-item{
+  display:flex;align-items:baseline;gap:16px;
+  padding:10px 16px;background:var(--s1);
+  border:1px solid var(--border);border-radius:5px;
+  transition:border-color .2s
+}
+.plan-item:hover{border-color:var(--border2)}
+.plan-step{font-family:var(--mono);font-size:13px;color:var(--muted);flex-shrink:0;width:28px}
+.plan-files{font-family:var(--mono);font-size:15px;color:var(--ai);flex-shrink:0;min-width:280px}
+.plan-desc{font-family:var(--mono);font-size:14px;color:var(--muted)}
+
+/* ── TIMELINE BARS ── */
+.tl-row{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.tl-time{font-family:var(--mono);font-size:13px;color:var(--muted);flex-shrink:0;width:56px;text-align:right}
+.tl-track{flex:1;height:26px;background:var(--s2);border-radius:4px;overflow:hidden}
+.tl-fill{
+  height:100%;border-radius:4px;
+  display:flex;align-items:center;padding:0 12px;
+  font-family:var(--mono);font-size:13px;color:rgba(255,255,255,.65);
+  white-space:nowrap;overflow:hidden;
+  width:0;transition:width .8s cubic-bezier(.4,0,.2,1)
+}
+.tl-dur{font-family:var(--mono);font-size:13px;color:var(--muted);flex-shrink:0;width:56px}
+.tl-animated .tl-fill{width:var(--w)}
+
+/* ── ROLE SHIFTS ── */
+.shift-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;flex:1}
+.shift-card{
+  border-radius:var(--r);padding:24px;
+  display:flex;flex-direction:column;gap:12px;
+  background:var(--s1);border:1px solid var(--border2)
+}
+.shift-role-label{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+.shift-before{font-size:16px;color:var(--muted);padding:8px 12px;background:var(--s2);border-radius:4px;line-height:1.5}
+.shift-arrow{font-size:24px;opacity:.3;align-self:center;flex-shrink:0}
+.shift-after{font-family:var(--df);font-size:clamp(20px,2.2vw,28px);font-weight:700;line-height:1.2;font-optical-sizing:auto}
+
+/* ── RESULT GRID ── */
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.result-card{
+  background:var(--s1);border:1px solid var(--border2);
+  border-radius:var(--r);padding:18px
+}
+.result-n{font-family:var(--df);font-size:52px;font-weight:700;line-height:1;font-optical-sizing:auto}
+.result-l{font-family:var(--mono);font-size:14px;color:var(--muted);margin-top:5px}
+
+/* ── ANSWER REVEAL ── */
+.answer-box{
+  background:rgba(22,163,74,.07);border:1px solid rgba(22,163,74,.25);
+  border-radius:var(--r);padding:18px 22px;margin-top:16px;
+  opacity:0;transform:translateY(10px);
+  transition:opacity .45s ease, transform .45s ease
+}
+.answer-box.visible{opacity:1;transform:translateY(0)}
+.answer-label{font-family:var(--mono);font-size:12px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ok);margin-bottom:8px}
+.answer-text{font-size:clamp(17px,1.8vw,22px);line-height:1.55;color:#1e2a44}
+
+/* ── INTRO SPECIFIC ── */
+.intro-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:24px}
+.intro-role-card{
+  border-radius:var(--r);padding:22px;
+  display:flex;flex-direction:column;gap:8px
+}
+.intro-role-name{font-family:var(--df);font-size:28px;font-weight:700;font-optical-sizing:auto}
+.intro-role-desc{font-size:17px;color:#5a5a7a;line-height:1.5}
+.intro-role-focus{font-family:var(--mono);font-size:13px;margin-top:4px}
+
+/* ── BIG AI QUESTION ── */
+.ai-q-box{
+  background:var(--ai-d);border:1px solid var(--ai-b);
+  border-radius:var(--r);padding:24px 30px;margin-top:12px;
+  position:relative;overflow:hidden
+}
+.ai-q-box::before{
+  content:'🤖';position:absolute;right:24px;bottom:16px;
+  font-size:52px;opacity:.08
+}
+.ai-q-num{font-family:var(--mono);font-size:13px;color:var(--ai);letter-spacing:.15em;margin-bottom:10px}
+.ai-q-text{font-family:var(--df);font-size:clamp(28px,3.2vw,44px);font-weight:700;line-height:1.15;font-optical-sizing:auto}
+.ai-q-context{font-family:var(--mono);font-size:14px;color:var(--muted);margin-top:10px;line-height:1.5}
+
+/* ── AI MESSAGE ── */
+.ai-msg{
+  font-family:var(--df);font-size:clamp(34px,4vw,58px);
+  font-weight:300;font-style:italic;line-height:1.15;
+  color:var(--text);font-optical-sizing:auto;
+  max-width:860px;margin-top:8px
+}
+.ai-msg strong{font-weight:700;font-style:normal;color:var(--ai)}
+
+/* ── SEPARATOR ── */
+.hr{height:1px;background:var(--border);margin:18px 0;flex-shrink:0}
+
+/* ── DISCUSS BADGE ── */
+.discuss-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--warn);padding:6px 12px;background:rgba(245,158,11,.1);
+  border:1px solid rgba(245,158,11,.2);border-radius:4px;margin-bottom:12px;
+  animation:badge-pulse 2s ease-in-out infinite
+}
+@keyframes badge-pulse{0%,100%{opacity:1}50%{opacity:.65}}
+.discuss-badge::before{content:'◆';font-size:8px}
+
+/* ── OUTRO ── */
+.outro-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:20px}
+.outro-action{
+  background:var(--s1);border:1px solid var(--border2);
+  border-radius:var(--r);padding:24px
+}
+.outro-num{font-family:var(--df);font-size:56px;font-weight:900;color:var(--dim);line-height:1;margin-bottom:10px;font-optical-sizing:auto}
+.outro-title{font-size:19px;font-weight:700;margin-bottom:8px}
+.outro-body{font-family:var(--mono);font-size:14px;color:var(--muted);line-height:1.65}
+
+.q-mark{
+  font-family:var(--df);font-size:clamp(80px,14vw,180px);font-weight:900;
+  color:transparent;-webkit-text-stroke:1px var(--border2);
+  letter-spacing:-.03em;line-height:.9;margin-top:auto;
+  font-optical-sizing:auto;user-select:none;align-self:flex-start
+}
+
+/* ── UTILITY ── */
+.flex-col{display:flex;flex-direction:column;gap:0}
+.mt-auto{margin-top:auto}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.gap-20{gap:20px}
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;flex:1;align-items:start}
+
+.tag{font-family:var(--mono);font-size:13px;color:var(--muted);padding:4px 10px;border:1px solid var(--border2);border-radius:3px;background:var(--s2)}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="phase-bar">
+    <div class="phase-crumb" id="phase-crumb">
+      <span class="seg" data-seg="inception">Inception</span>
+      <span class="sep">›</span>
+      <span class="seg" data-seg="construction">Construction</span>
+      <span class="sep">›</span>
+      <span class="seg" data-seg="retro">Retrospective</span>
+    </div>
+    <div id="step-indicator">
+      <div class="step-dots" id="step-dots"></div>
+      <div class="step-label" id="step-label">01 / 15</div>
+    </div>
+  </header>
+
+  <main id="stage"></main>
+
+  <footer id="role-bar">
+    <div class="role-cell" id="cell-po">
+      <div class="role-pip" id="pip-po" style="background:var(--po)"></div>
+      <span class="role-name" style="color:var(--po)">PO</span>
+      <span class="role-status" id="status-po">Listening</span>
+    </div>
+    <div class="role-cell" id="cell-ba">
+      <div class="role-pip" id="pip-ba" style="background:var(--ba)"></div>
+      <span class="role-name" style="color:var(--ba)">BA</span>
+      <span class="role-status" id="status-ba">Listening</span>
+    </div>
+    <div class="role-cell" id="cell-dev">
+      <div class="role-pip" id="pip-dev" style="background:var(--dev)"></div>
+      <span class="role-name" style="color:var(--dev)">Dev</span>
+      <span class="role-status" id="status-dev">Listening</span>
+    </div>
+    <div class="role-cell" id="cell-ai">
+      <div class="role-pip" id="pip-ai" style="background:var(--ai)"></div>
+      <span class="role-name" style="color:var(--ai)">AI</span>
+      <span class="role-status" id="status-ai">Ready</span>
+    </div>
+    <div class="nav-area">
+      <button id="btn-back" disabled>←</button>
+      <button id="btn-next">START SESSION →</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  SIMULATION DATA
+// ═══════════════════════════════════════════════════════════════
+
+const STEPS = [
+
+  // ── 0: INTRO ──────────────────────────────────────────────────
+  {
+    phase: null, cta: 'START SESSION →',
+    roles: { po:'Present', ba:'Present', dev:'Present', ai:'Ready' },
+    highlights: [],
+    render: () => `
+      <div class="label">AI-First Development — Mob Session Simulation</div>
+      <div class="h1">You are the team.<br><em>Let's build something.</em></div>
+      <div class="body-text" style="margin-top:16px;max-width:680px">
+        This is an abridged simulation of how an AIDLC development session works in practice.
+        Everyone participates — each person brings their role's expertise to every decision.
+        The AI structures the work. You make the calls.
+      </div>
+      <div class="intro-grid" style="margin-top:28px">
+        <div class="intro-role-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+          <div class="intro-role-name" style="color:var(--po)">Product Owner</div>
+          <div class="intro-role-desc">Owns the what and the why. Defines intent, validates requirements, approves at each stage.</div>
+          <div class="intro-role-focus" style="color:var(--po)">Focus: business value, user needs, priorities</div>
+        </div>
+        <div class="intro-role-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+          <div class="intro-role-name" style="color:var(--ba)">Business Analyst</div>
+          <div class="intro-role-desc">Bridges intent and implementation. Validates correctness of rules, flows, and data design.</div>
+          <div class="intro-role-focus" style="color:var(--ba)">Focus: correctness, edge cases, data flows</div>
+        </div>
+        <div class="intro-role-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+          <div class="intro-role-name" style="color:var(--dev)">Developer</div>
+          <div class="intro-role-desc">Owns the how. Validates architectural decisions, reviews code plans, approves generated output.</div>
+          <div class="intro-role-focus" style="color:var(--dev)">Focus: feasibility, quality, tech constraints</div>
+        </div>
+      </div>
+      <div class="note-text" style="margin-top:20px;padding:12px 16px;background:var(--s1);border:1px solid var(--border2);border-radius:6px">
+        ◆ &nbsp;Facilitator: use ← → to advance. Pause at every discussion prompt — those are the mob moments.
+      </div>
+    `
+  },
+
+  // ── 1: THE BRIEF ──────────────────────────────────────────────
+  {
+    phase: 'inception', cta: 'GIVE THIS TO THE AI →',
+    roles: { po:'Presenting', ba:'Listening', dev:'Listening', ai:'Waiting' },
+    highlights: ['po'],
+    render: () => `
+      <div class="label">Inception › Workspace Detection</div>
+      <div class="h1">The brief</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:32px;margin-top:20px;flex:1">
+        <div>
+          <div class="body-text" style="margin-bottom:16px">
+            Your company has a canteen. Every week, the canteen posts a handwritten or printed
+            menu in the hallway. Employees physically walk there to see what's on.
+            The canteen manager wants to make this digital.
+          </div>
+          <div class="card ai-card" style="margin-top:4px">
+            <div class="card-role" style="color:var(--po)">🟠 Product Owner says</div>
+            <div class="card-q" style="font-size:20px;color:var(--text)">
+              "Build a web app where the canteen manager can upload a weekly menu photo,
+              and employees can view the current week's menu online."
+            </div>
+          </div>
+          <div class="note-text" style="margin-top:14px">
+            That's it. No spec. No user stories. No wireframes.<br>
+            The AI will structure everything from here.
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px">What the AI will do next</div>
+          <div class="card" style="padding:16px">
+            <div style="font-family:var(--mono);font-size:14px;color:var(--ai)">01 &nbsp;Workspace Detection</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px">Greenfield? Brownfield? Any existing code?</div>
+          </div>
+          <div class="card" style="padding:16px">
+            <div style="font-family:var(--mono);font-size:14px;color:var(--ai)">02 &nbsp;Ask clarifying questions</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px">Identify ambiguities before generating anything</div>
+          </div>
+          <div class="card" style="padding:16px">
+            <div style="font-family:var(--mono);font-size:14px;color:var(--ai)">03 &nbsp;Generate requirements.md</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px">Structured FR + NFR for team approval</div>
+          </div>
+          <div class="card" style="padding:16px">
+            <div style="font-family:var(--mono);font-size:14px;color:var(--ai)">04 &nbsp;Design architecture</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px">Component structure + data model</div>
+          </div>
+          <div class="card" style="padding:16px;opacity:.5">
+            <div style="font-family:var(--mono);font-size:14px;color:var(--muted)">05 &nbsp;Generate code plans + code</div>
+            <div style="font-family:var(--mono);font-size:13px;color:var(--dim);margin-top:4px">After all design is approved</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── 2: AI STARTS ──────────────────────────────────────────────
+  {
+    phase: 'inception', cta: 'FIRST QUESTION →',
+    roles: { po:'Listening', ba:'Listening', dev:'Listening', ai:'Analysing' },
+    highlights: ['ai'],
+    render: () => `
+      <div class="label">Inception › Requirements Analysis</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+        <div style="font-family:var(--mono);font-size:14px;color:var(--ai);letter-spacing:.15em">🤖 AI</div>
+        <div style="height:1px;flex:1;background:var(--ai-b)"></div>
+        <div style="font-family:var(--mono);font-size:13px;color:var(--muted)">workspace: greenfield — no existing code</div>
+      </div>
+      <div class="ai-msg">
+        "I've scanned the workspace —
+        <strong>greenfield project.</strong>
+        Before generating anything, I need to understand
+        what you're building. I have
+        <strong>five questions.</strong>
+        There are no wrong answers."
+      </div>
+      <div style="margin-top:28px;display:flex;flex-direction:column;gap:10px">
+        <div class="note-text" style="padding:12px 16px;background:var(--s1);border:1px solid var(--border2);border-radius:6px">
+          ◆ &nbsp;Mob principle: <strong style="color:var(--text)">everyone answers together</strong>. Each question will show discussion prompts for each role.
+          Discuss as a group, then reveal the answer.
+        </div>
+      </div>
+    `
+  },
+
+  // ── 3: Q1 — WHO ARE THE USERS ─────────────────────────────────
+  {
+    phase: 'inception', cta: 'REVEAL TEAM ANSWER →',
+    ctaAfterReveal: 'NEXT QUESTION →',
+    roles: { po:'Deciding', ba:'Considering', dev:'Considering', ai:'Waiting' },
+    highlights: ['po','ba','dev'],
+    hasReveal: true,
+    render: (revealed) => `
+      <div class="label">Inception › Requirements Analysis</div>
+      <div class="ai-q-box">
+        <div class="ai-q-num">🤖 AI — Question 01 / 05</div>
+        <div class="ai-q-text">Who needs to access this application, and do they need to log in?</div>
+        <div class="ai-q-context">This determines authentication architecture, access control, and deployment model.</div>
+      </div>
+      <div class="discuss-badge">Mob Discussion</div>
+      <div class="disc-grid">
+        <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+          <div class="disc-role" style="color:var(--po)">🟠 Product Owner asks</div>
+          <div class="disc-prompt">Who are your users? Only employees? External visitors? Does the canteen serve guests? What's the security requirement from a business perspective?</div>
+        </div>
+        <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+          <div class="disc-role" style="color:var(--ba)">🟣 BA asks</div>
+          <div class="disc-prompt">Are there different user types with different permissions — view-only vs admin? Does GDPR apply to menu data? Is this accessible outside the office network?</div>
+        </div>
+        <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+          <div class="disc-role" style="color:var(--dev)">🟢 Dev asks</div>
+          <div class="disc-prompt">SSO, shared API key, or no auth? What's already on your Cloudflare account? What's the ops burden you're willing to accept for authentication?</div>
+        </div>
+      </div>
+      <div class="answer-box${revealed ? ' visible' : ''}">
+        <div class="answer-label">✓ Team agreed</div>
+        <div class="answer-text">
+          <strong>Employees only.</strong> The menu display is public within the company — no login needed to view it.
+          Only the admin (canteen manager) needs authentication to upload. We'll use a shared API key — simple,
+          no SSO needed for a single internal admin.
+        </div>
+      </div>
+    `
+  },
+
+  // ── 4: Q2 — HOW UPLOAD ────────────────────────────────────────
+  {
+    phase: 'inception', cta: 'REVEAL TEAM ANSWER →',
+    ctaAfterReveal: 'NEXT QUESTION →',
+    roles: { po:'Deciding', ba:'Considering', dev:'Weighing options', ai:'Waiting' },
+    highlights: ['po','ba','dev'],
+    hasReveal: true,
+    render: (revealed) => `
+      <div class="label">Inception › Requirements Analysis</div>
+      <div class="ai-q-box">
+        <div class="ai-q-num">🤖 AI — Question 02 / 05</div>
+        <div class="ai-q-text">How does the canteen manager currently create the menu, and how should it be uploaded?</div>
+        <div class="ai-q-context">Determines whether we need OCR, manual entry, a structured format, or integration with an existing system.</div>
+      </div>
+      <div class="discuss-badge">Mob Discussion</div>
+      <div class="disc-grid">
+        <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+          <div class="disc-role" style="color:var(--po)">🟠 Product Owner asks</div>
+          <div class="disc-prompt">What does the canteen manager's current workflow look like? Will they adopt a new digital process? How tech-savvy are they? What's the minimum viable change to their routine?</div>
+        </div>
+        <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+          <div class="disc-role" style="color:var(--ba)">🟣 BA asks</div>
+          <div class="disc-prompt">Is the menu handwritten, printed, or digital? What format variations exist — soup, hot dish, salad bars? What are the edge cases? What if the OCR misreads a price?</div>
+        </div>
+        <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+          <div class="disc-role" style="color:var(--dev)">🟢 Dev asks</div>
+          <div class="disc-prompt">OCR is possible in-browser with Tesseract.js — zero server cost. Manual entry is simpler but slower. Admin needs to review anyway — what's the acceptable error rate from OCR?</div>
+        </div>
+      </div>
+      <div class="answer-box${revealed ? ' visible' : ''}">
+        <div class="answer-label">✓ Team agreed</div>
+        <div class="answer-text">
+          The menu is a <strong>printed A4 sheet, photographed with a phone.</strong>
+          Admin uploads the photo. The system uses <strong>browser-based OCR (Tesseract.js)</strong>
+          to extract structured data. Admin always reviews the extracted data before confirming —
+          so OCR errors are caught before storage.
+        </div>
+      </div>
+    `
+  },
+
+  // ── 5: Q3 — TECH STACK ────────────────────────────────────────
+  {
+    phase: 'inception', cta: 'REVEAL TEAM ANSWER →',
+    ctaAfterReveal: 'NEXT QUESTION →',
+    roles: { po:'Listening', ba:'Considering', dev:'Deciding', ai:'Waiting' },
+    highlights: ['dev','ba'],
+    hasReveal: true,
+    render: (revealed) => `
+      <div class="label">Inception › Requirements Analysis</div>
+      <div class="ai-q-box">
+        <div class="ai-q-num">🤖 AI — Question 03 / 05</div>
+        <div class="ai-q-text">What is your preferred technology stack and deployment environment?</div>
+        <div class="ai-q-context">This shapes every architectural decision — language, runtime, database, hosting, ops model.</div>
+      </div>
+      <div class="discuss-badge">Mob Discussion</div>
+      <div class="disc-grid">
+        <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+          <div class="disc-role" style="color:var(--po)">🟠 Product Owner asks</div>
+          <div class="disc-prompt">What are the cost constraints? Is there existing infrastructure? What's the expected scale — 50 daily users? 500? What's the budget for hosting?</div>
+        </div>
+        <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+          <div class="disc-role" style="color:var(--ba)">🟣 BA asks</div>
+          <div class="disc-prompt">What are the reliability requirements? What happens if the app is down during lunch hour — is that a big deal? Are there data residency or compliance requirements?</div>
+        </div>
+        <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+          <div class="disc-role" style="color:var(--dev)">🟢 Dev asks</div>
+          <div class="disc-prompt">What does the team already run? What's the expertise here? Edge functions vs traditional server? What's the ops burden you can actually sustain for an internal tool?</div>
+        </div>
+      </div>
+      <div class="answer-box${revealed ? ' visible' : ''}">
+        <div class="answer-label">✓ Team agreed</div>
+        <div class="answer-text">
+          <strong>Cloudflare Workers</strong> (edge functions) + <strong>D1</strong> (SQLite at the edge) +
+          <strong>TypeScript.</strong> We're already on Cloudflare. Zero ops — global edge, generous free tier.
+          ~50 daily users. No servers to manage.
+        </div>
+      </div>
+    `
+  },
+
+  // ── 6: Q4 — DUTCH / CONTENT ───────────────────────────────────
+  {
+    phase: 'inception', cta: 'REVEAL TEAM ANSWER →',
+    ctaAfterReveal: 'NEXT QUESTION →',
+    roles: { po:'Deciding', ba:'Deciding', dev:'Listening', ai:'Waiting' },
+    highlights: ['po','ba'],
+    hasReveal: true,
+    render: (revealed) => `
+      <div class="label">Inception › Requirements Analysis</div>
+      <div class="ai-q-box">
+        <div class="ai-q-num">🤖 AI — Question 04 / 05</div>
+        <div class="ai-q-text">What is the content language, and how should vegetarian items be handled?</div>
+        <div class="ai-q-context">I noticed from the context that menus may be in Dutch. I also need to know how dietary information is indicated — this affects the data model.</div>
+      </div>
+      <div class="discuss-badge">Mob Discussion — AI spotted something you didn't mention</div>
+      <div class="disc-grid">
+        <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+          <div class="disc-role" style="color:var(--po)">🟠 Product Owner asks</div>
+          <div class="disc-prompt">What languages does your canteen serve? Just Dutch? Is the app for international colleagues too? What dietary information matters — veg, vegan, allergens?</div>
+        </div>
+        <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+          <div class="disc-role" style="color:var(--ba)">🟣 BA asks</div>
+          <div class="disc-prompt">How is vegetarian currently marked on the printed menu? A symbol, "(v)"? Does this need to be standardised? Should allergen info be in scope now or later?</div>
+        </div>
+        <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+          <div class="disc-role" style="color:var(--dev)">🟢 Dev asks</div>
+          <div class="disc-prompt">Storing "(v)" as a boolean flag vs a free-text field — which do you need? Boolean is cleaner for filtering. Will the OCR reliably detect "(v)" in menus?</div>
+        </div>
+      </div>
+      <div class="answer-box${revealed ? ' visible' : ''}">
+        <div class="answer-label">✓ Team agreed</div>
+        <div class="answer-text">
+          Content language: <strong>Dutch.</strong> Vegetarian items are marked with "(v)" in the printed menu.
+          Parser strips the "(v)" suffix and stores a boolean <code style="color:var(--dev)">is_vegetarian</code> flag — clean for display and filtering.
+          Allergens are out of scope for now.
+        </div>
+      </div>
+    `
+  },
+
+  // ── 7: Q5 — HISTORY ───────────────────────────────────────────
+  {
+    phase: 'inception', cta: 'REVEAL TEAM ANSWER →',
+    ctaAfterReveal: 'GENERATE REQUIREMENTS →',
+    roles: { po:'Deciding', ba:'Listening', dev:'Listening', ai:'Waiting' },
+    highlights: ['po'],
+    hasReveal: true,
+    render: (revealed) => `
+      <div class="label">Inception › Requirements Analysis</div>
+      <div class="ai-q-box">
+        <div class="ai-q-num">🤖 AI — Question 05 / 05</div>
+        <div class="ai-q-text">Should the system retain menu history, and should admins be able to edit past menus?</div>
+        <div class="ai-q-context">Affects database schema design and the admin interface scope. History adds value but also adds complexity.</div>
+      </div>
+      <div class="discuss-badge">Mob Discussion — scope decision</div>
+      <div class="disc-grid">
+        <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+          <div class="disc-role" style="color:var(--po)">🟠 Product Owner asks</div>
+          <div class="disc-prompt">Is looking back at past menus a real user need? Could this be a v2 feature? What's the business value of retaining history vs keeping scope tight for the first release?</div>
+        </div>
+        <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+          <div class="disc-role" style="color:var(--ba)">🟣 BA asks</div>
+          <div class="disc-prompt">If we store history, do we need an admin interface to view and edit it? What's the data retention policy — do we ever delete old menus? Who might audit past menus?</div>
+        </div>
+        <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+          <div class="disc-role" style="color:var(--dev)">🟢 Dev asks</div>
+          <div class="disc-prompt">Retaining history is a DB schema decision — easy to do now, hard to add later. I'd recommend keeping history by design even if the UI for it comes in v2. Adds zero complexity.</div>
+        </div>
+      </div>
+      <div class="answer-box${revealed ? ' visible' : ''}">
+        <div class="answer-label">✓ Team agreed</div>
+        <div class="answer-text">
+          <strong>Retain full history by default</strong> — schema decision made now, no extra work.
+          An admin history <em>view</em> is a stretch goal (low priority). Editing past menus is optional scope.
+          The API always returns current week + upcoming week for the public display.
+        </div>
+      </div>
+    `
+  },
+
+  // ── 8: REQUIREMENTS GENERATED ────────────────────────────────
+  {
+    phase: 'inception', cta: 'APPROVE REQUIREMENTS →',
+    roles: { po:'Approving', ba:'Validating', dev:'Reviewing', ai:'Generated' },
+    highlights: ['po','ba','dev'],
+    render: () => `
+      <div class="label">Inception › Requirements Analysis — AI Output</div>
+      <div class="h2" style="margin-bottom:16px">AI generated: <span style="color:var(--ai)">requirements.md</span></div>
+      <div class="two-col" style="flex:1;gap:28px">
+        <div class="term">
+<span class="term-header" style="display:flex;padding:8px 14px;margin:-18px -22px 14px;background:#eeeef6;border-bottom:1px solid var(--border);border-radius:8px 8px 0 0">
+  <span class="term-dot" style="background:#ff5f57"></span>&nbsp;<span class="term-dot" style="background:#febc2e;margin:0 4px"></span>&nbsp;<span class="term-dot" style="background:#28c840"></span>
+  <span style="flex:1;text-align:center;font-size:13px;color:var(--muted)">requirements.md — generated in ~2min</span>
+</span>
+<span class="hi">## Functional Requirements
+</span>
+<span class="po">FR-01  Public Menu Display</span>
+<span class="dim">       — Accessible without login (company network)</span>
+<span class="dim">       — Current week + upcoming week shown</span>
+<span class="dim">       — Weekdays: Maandag–Vrijdag</span>
+<span class="dim">       — Item name · price · is_vegetarian flag</span>
+<span class="dim">       — Language: Dutch</span>
+
+<span class="po">FR-02  Client-Side OCR Import</span>
+<span class="dim">       — Admin uploads PNG/JPG photo</span>
+<span class="dim">       — Browser OCR via Tesseract.js</span>
+<span class="dim">       — Admin reviews extracted data pre-save</span>
+<span class="dim">       — "(v)" stripped → stored as boolean</span>
+
+<span class="po">FR-03  Admin Authentication</span>
+<span class="dim">       — Shared API key in Authorization header</span>
+<span class="dim">       — All mutating endpoints protected</span>
+<span class="dim">       — Public read endpoints: no auth required</span>
+
+<span class="po">FR-04  Menu Data Persistence</span>
+<span class="dim">       — Cloudflare D1 (SQLite)</span>
+<span class="dim">       — Keyed by year + week number</span>
+<span class="dim">       — Full history retained (v2: admin UI)</span>
+
+<span class="hi">## Non-Functional Requirements</span>
+
+<span class="ba">NFR-01</span><span class="dim">  Edge-deployed · &lt;200ms global response time</span>
+<span class="ba">NFR-02</span><span class="dim">  Security headers · rate limiting on admin endpoints</span>
+<span class="ba">NFR-03</span><span class="dim">  OCR processing entirely client-side (no image upload)</span>
+<span class="ba">NFR-04</span><span class="dim">  Zero server maintenance (Cloudflare Workers + D1)</span></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="discuss-badge">Team validates before approving</div>
+          <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+            <div class="disc-role" style="color:var(--po)">🟠 Product Owner checks</div>
+            <div class="disc-prompt">Does this match your business intent? Are the priorities correct? Anything missing or described wrong?</div>
+          </div>
+          <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+            <div class="disc-role" style="color:var(--ba)">🟣 BA checks</div>
+            <div class="disc-prompt">Are the acceptance criteria implied in each FR correct? Are edge cases (OCR failure, empty weeks) covered?</div>
+          </div>
+          <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+            <div class="disc-role" style="color:var(--dev)">🟢 Dev checks</div>
+            <div class="disc-prompt">Is this technically accurate? Are the NFRs realistic given the stack? Any concerns with the Tesseract.js approach?</div>
+          </div>
+          <div class="note-text" style="padding:10px 14px;background:var(--s1);border:1px solid var(--border2);border-radius:5px">
+            ◆ &nbsp;In a real session: the team can request changes. The AI revises and returns a new draft. Approval is explicit.
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── 9: APPLICATION DESIGN ────────────────────────────────────
+  {
+    phase: 'inception', cta: 'APPROVE DESIGN →',
+    roles: { po:'Watching', ba:'Validating', dev:'Approving', ai:'Generated' },
+    highlights: ['ba','dev'],
+    render: () => `
+      <div class="label">Inception › Application Design — AI Output</div>
+      <div class="h2" style="margin-bottom:16px">AI proposed: <span style="color:var(--ai)">architecture &amp; structure</span></div>
+      <div class="two-col" style="flex:1;gap:28px">
+        <div class="term">
+<span class="term-header" style="display:flex;padding:8px 14px;margin:-18px -22px 14px;background:#eeeef6;border-bottom:1px solid var(--border);border-radius:8px 8px 0 0">
+  <span class="term-dot" style="background:#ff5f57"></span>&nbsp;<span class="term-dot" style="background:#febc2e;margin:0 4px"></span>&nbsp;<span class="term-dot" style="background:#28c840"></span>
+  <span style="flex:1;text-align:center;font-size:13px;color:var(--muted)">application-design.md — generated in ~2min</span>
+</span>
+<span class="hi">Architecture: Vertical Slice
+</span>
+<span class="dim">Rationale: Feature-first, not layer-first.
+Each feature owns its complete vertical:
+handler → business logic → database access.
+Adding a feature = adding a directory.
+</span>
+<span class="hi">
+src/worker/
+</span><span class="dev">├── features/
+</span><span class="dim">│   ├── get-menu/</span><span class="ba">          ← FR-01: Public display</span>
+<span class="dim">│   │   ├── route.ts</span><span class="dim">    Handler + week logic</span>
+<span class="dim">│   │   └── query.ts</span><span class="dim">    D1 read queries</span>
+<span class="dim">│   └── upload-menu/</span><span class="ba">       ← FR-02+03: Admin + OCR</span>
+<span class="dim">│       ├── route.ts</span><span class="dim">    Handler + auth check</span>
+<span class="dim">│       ├── parser.ts</span><span class="dim">   Pure fn: OCR → data</span>
+<span class="dim">│       └── command.ts</span><span class="dim">  D1 write queries</span>
+<span class="dev">└── shared/
+</span><span class="dim">    ├── middleware/
+</span><span class="dim">    │   ├── security.ts</span><span class="dim"> Headers + rate limits</span>
+<span class="dim">    │   └── error.ts</span><span class="dim">    Global error handler</span>
+<span class="dim">    ├── lib/logger.ts
+</span><span class="dim">    ├── db/schema.sql</span><span class="dim">   D1 database schema</span>
+<span class="dim">    └── types.ts</span><span class="dim">       Shared TS interfaces</span>
+<span class="hi">
+src/frontend/
+</span><span class="dim">├── index.html</span><span class="ba">         Public menu display</span>
+<span class="dim">└── admin.html</span><span class="ba">         Upload + OCR review</span></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="discuss-badge">Architecture Discussion</div>
+          <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+            <div class="disc-role" style="color:var(--po)">🟠 Product Owner checks</div>
+            <div class="disc-prompt">Does the split between "public display" and "admin upload" match the business model? Any missing features?</div>
+          </div>
+          <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+            <div class="disc-role" style="color:var(--ba)">🟣 BA checks</div>
+            <div class="disc-prompt">Does the data flow make sense? FR-01 reads, FR-02+03 writes — is the separation clean? Does the DB schema satisfy all the FRs?</div>
+          </div>
+          <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+            <div class="disc-role" style="color:var(--dev)">🟢 Dev checks</div>
+            <div class="disc-prompt">Vertical Slice vs layered architecture — right call for a 2-feature app? Is parser.ts as a pure function a good design? Any architectural risks?</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── 10: CODE PLAN ─────────────────────────────────────────────
+  {
+    phase: 'construction', cta: 'APPROVE PLAN — GENERATE CODE →',
+    roles: { po:'Watching', ba:'Watching', dev:'Approving', ai:'Ready' },
+    highlights: ['dev'],
+    render: () => `
+      <div class="label">Construction › Code Generation — Unit 1 Foundation</div>
+      <div class="h2" style="margin-bottom:4px">Developer approves this plan. <span style="color:var(--dev)">No code written yet.</span></div>
+      <div class="note-text" style="margin-bottom:16px">AI will execute all steps below exactly as stated — after approval. This is the last human checkpoint before generation.</div>
+      <div class="two-col" style="flex:1;gap:28px;align-items:start">
+        <div>
+          <div class="plan-list">
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">01</span>
+              <span class="plan-files">package.json · tsconfig.json · biome.json</span>
+              <span class="plan-desc">Project setup, TS config, linter</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">02</span>
+              <span class="plan-files">wrangler.toml</span>
+              <span class="plan-desc">Cloudflare Workers deployment config</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">03</span>
+              <span class="plan-files">shared/types.ts</span>
+              <span class="plan-desc">WeekMenu, DayMenu, MenuItem interfaces</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">04</span>
+              <span class="plan-files">shared/lib/logger.ts + logger.test.ts</span>
+              <span class="plan-desc">Structured logger + unit tests</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">05</span>
+              <span class="plan-files">shared/middleware/error.ts + test</span>
+              <span class="plan-desc">Global error handler + unit tests</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">06</span>
+              <span class="plan-files">shared/middleware/security.ts + test</span>
+              <span class="plan-desc">Security headers + rate limiting</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">07</span>
+              <span class="plan-files">shared/db/schema.sql</span>
+              <span class="plan-desc">D1 schema: menus, menu_days, items</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">08</span>
+              <span class="plan-files">worker/index.ts</span>
+              <span class="plan-desc">Hono app entry, mounts feature routes</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">09</span>
+              <span class="plan-files">.github/workflows/deploy.yml</span>
+              <span class="plan-desc">CI/CD pipeline for Cloudflare</span>
+            </div>
+            <div class="plan-item">
+              <span class="plan-step" style="color:var(--muted)">10</span>
+              <span class="plan-files">vitest.config.ts · .gitignore</span>
+              <span class="plan-desc">Test runner + git config</span>
+            </div>
+          </div>
+          <div style="margin-top:12px;font-family:var(--mono);font-size:14px;color:var(--muted);display:flex;gap:20px">
+            <span>19 files total</span><span>·</span><span>17 unit tests included</span><span>·</span><span style="color:var(--dev)">~90 min to generate</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="discuss-badge">Developer Review</div>
+          <div class="disc-card" style="background:var(--dev-d);border:1px solid var(--dev-b)">
+            <div class="disc-role" style="color:var(--dev)">🟢 Dev checks</div>
+            <div class="disc-prompt">Is the plan complete? Are all the foundation pieces here? Any step you'd reorder? Any files missing before we can build features on top?</div>
+          </div>
+          <div class="disc-card" style="background:var(--ba-d);border:1px solid var(--ba-b)">
+            <div class="disc-role" style="color:var(--ba)">🟣 BA checks</div>
+            <div class="disc-prompt">Does Step 07 (schema.sql) implement the data model we agreed? Is the schema sufficient for FR-01 through FR-04?</div>
+          </div>
+          <div class="disc-card" style="background:var(--po-d);border:1px solid var(--po-b)">
+            <div class="disc-role" style="color:var(--po)">🟠 PO notes</div>
+            <div class="disc-prompt">This is the foundation unit — no user-facing features yet. Units 2 and 3 will deliver the public display and admin upload. Still on board?</div>
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── 11: WHAT WAS BUILT ────────────────────────────────────────
+  {
+    phase: 'construction', cta: 'SEE THE TIMELINE →',
+    roles: { po:'Reviewing', ba:'Reviewing', dev:'Reviewing', ai:'Generated' },
+    highlights: ['po','ba','dev','ai'],
+    render: () => `
+      <div class="label">Construction — What Was Actually Generated</div>
+      <div class="h2" style="margin-bottom:6px">After approval: <span style="color:var(--dev)">the AI executed all three units</span></div>
+      <div class="note-text" style="margin-bottom:18px">This is the real output from the actual session — April 1st, 2026. The team approved each plan, then the AI generated.</div>
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="result-n" style="color:var(--dev)">3</div>
+          <div class="result-l">Feature units delivered</div>
+          <div class="note-text" style="margin-top:8px">Foundation · Public Display · Admin+OCR</div>
+        </div>
+        <div class="result-card">
+          <div class="result-n" style="color:var(--dev)">~40</div>
+          <div class="result-l">Source files generated</div>
+          <div class="note-text" style="margin-top:8px">Including tests, config, CI/CD pipeline</div>
+        </div>
+        <div class="result-card">
+          <div class="result-n" style="color:var(--dev)">17+</div>
+          <div class="result-l">Unit tests — written automatically</div>
+          <div class="note-text" style="margin-top:8px">Tests included in every code generation step</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="term" style="flex:none">
+<span class="dim">src/worker/</span>
+<span class="dev">├── features/</span>
+<span class="dim">│   ├── get-menu/route.ts</span>
+<span class="dim">│   ├── get-menu/query.ts</span>
+<span class="dim">│   ├── upload-menu/route.ts</span>
+<span class="dim">│   ├── upload-menu/parser.ts</span><span class="ok">  ← pure fn + tests</span>
+<span class="dim">│   └── upload-menu/command.ts</span>
+<span class="dev">└── shared/</span>
+<span class="dim">    ├── middleware/security.ts</span><span class="ok"> ← tested</span>
+<span class="dim">    ├── middleware/error.ts</span><span class="ok">    ← tested</span>
+<span class="dim">    ├── lib/logger.ts</span><span class="ok">          ← tested</span>
+<span class="dim">    ├── db/schema.sql</span>
+<span class="dim">    └── types.ts</span>
+<span class="dim">src/frontend/index.html</span><span class="ba">    ← public view</span>
+<span class="dim">src/frontend/admin.html</span><span class="po">    ← admin upload</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="tags">
+            <span class="tag" style="color:var(--dev);border-color:var(--dev-b)">Running on Cloudflare Workers</span>
+            <span class="tag" style="color:var(--ba);border-color:var(--ba-b)">D1 SQLite database</span>
+            <span class="tag" style="color:var(--po);border-color:var(--po-b)">Tesseract.js OCR</span>
+          </div>
+          <div class="card" style="padding:16px">
+            <div style="font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:6px">ALSO GENERATED</div>
+            <div style="font-family:var(--mono);font-size:14px;color:#9898b8;line-height:2">
+              .github/workflows/deploy.yml<br>
+              build-and-test instructions<br>
+              aidlc-docs/ — full design audit trail<br>
+              audit.md — complete session log
+            </div>
+          </div>
+          <div class="note-text" style="padding:10px 14px;background:var(--s1);border:1px solid var(--border2);border-radius:5px">
+            ◆ &nbsp;Open <code style="color:var(--ai)">aidlc-docs/audit.md</code> to read the complete dialogue from this session — every question, every answer, every approval.
+          </div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── 12: TIMELINE ─────────────────────────────────────────────
+  {
+    phase: 'construction', cta: 'REFLECT ON ROLES →',
+    roles: { po:'Reflecting', ba:'Reflecting', dev:'Reflecting', ai:'Done' },
+    highlights: [],
+    render: () => `
+      <div class="label">The Complete Session — April 1st, 2026</div>
+      <div class="h2" style="margin-bottom:16px">Inception through Build &amp; Test: <span style="color:var(--dev)">6.5 hours</span></div>
+      <div id="tl-container" style="display:grid;grid-template-columns:1fr 1px 1fr;gap:36px;flex:1">
+        <div>
+          <div style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">Traditional estimate — 16 weeks</div>
+          <div class="tl-row"><div class="tl-time">Wk 1–2</div><div class="tl-track"><div class="tl-fill" style="--w:12.5%;background:#334155">Requirements</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">2 wks</div></div>
+          <div class="tl-row"><div class="tl-time">Wk 3–4</div><div class="tl-track"><div class="tl-fill" style="--w:12.5%;background:#3b2f6e">User stories</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">2 wks</div></div>
+          <div class="tl-row"><div class="tl-time">Wk 5–6</div><div class="tl-track"><div class="tl-fill" style="--w:12.5%;background:#1e3a5f">Architecture</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">2 wks</div></div>
+          <div class="tl-row"><div class="tl-time">Wk 7–12</div><div class="tl-track"><div class="tl-fill" style="--w:37.5%;background:#1e4a3a">Development sprints</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">6 wks</div></div>
+          <div class="tl-row"><div class="tl-time">Wk 13–14</div><div class="tl-track"><div class="tl-fill" style="--w:12.5%;background:#3a2a20">QA &amp; Testing</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">2 wks</div></div>
+          <div class="tl-row"><div class="tl-time">Wk 15–16</div><div class="tl-track"><div class="tl-fill" style="--w:12.5%;background:#2a2a2a">Review &amp; Deploy</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">2 wks</div></div>
+        </div>
+        <div style="background:var(--border)"></div>
+        <div>
+          <div style="font-family:var(--mono);font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--dev);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--dev-b)">AI-First — same day</div>
+          <div class="tl-row"><div class="tl-time">10:44</div><div class="tl-track"><div class="tl-fill" style="--w:6.7%;background:#6b3a0a">Requirements</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">26 min</div></div>
+          <div class="tl-row"><div class="tl-time">11:10</div><div class="tl-track"><div class="tl-fill" style="--w:5.1%;background:#3b1e6e">Workflow plan</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">20 min</div></div>
+          <div class="tl-row"><div class="tl-time">11:30</div><div class="tl-track"><div class="tl-fill" style="--w:7.7%;background:#1a3560">Design + units</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">30 min</div></div>
+          <div class="tl-row"><div class="tl-time">12:00</div><div class="tl-track"><div class="tl-fill" style="--w:23.1%;background:#0a3a28">Unit 1 Foundation</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">90 min</div></div>
+          <div class="tl-row"><div class="tl-time">13:30</div><div class="tl-track"><div class="tl-fill" style="--w:28.2%;background:#0a3a28">Unit 2 Public Display</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">110 min</div></div>
+          <div class="tl-row"><div class="tl-time">15:20</div><div class="tl-track"><div class="tl-fill" style="--w:20.5%;background:#0a3a28">Unit 3 Admin + OCR</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">80 min</div></div>
+          <div class="tl-row"><div class="tl-time">16:40</div><div class="tl-track"><div class="tl-fill" style="--w:7.7%;background:#1e3a5f">Build &amp; Test</div></div><div class="tl-dur" style="font-family:var(--mono);font-size:13px;color:var(--muted)">30 min</div></div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── 13: ROLE REFLECTION ───────────────────────────────────────
+  {
+    phase: 'retro', cta: 'WRAP UP →',
+    roles: { po:'Reflecting', ba:'Reflecting', dev:'Reflecting', ai:'Idle' },
+    highlights: ['po','ba','dev'],
+    render: () => `
+      <div class="label">Retrospective — Role Reflection</div>
+      <div class="h2" style="margin-bottom:6px">What changed?</div>
+      <div class="note-text" style="margin-bottom:20px">Each role stayed engaged throughout — but the nature of the work shifted fundamentally.</div>
+      <div class="shift-grid" style="flex:1">
+        <div class="shift-card" style="border-color:var(--po-b)">
+          <div class="shift-role-label" style="color:var(--po)">🟠 Product Owner</div>
+          <div class="shift-before"><strong style="color:#6b6b90">Before:</strong> Writing requirements documents in isolation over days. Reviewing code at the end — too late.</div>
+          <div class="shift-arrow">↓</div>
+          <div class="shift-after" style="color:var(--po)">Conversing with AI. Answering questions. Approving artifacts. Staying connected at every stage gate.</div>
+          <div class="note-text" style="margin-top:8px">Time to approved requirements: <strong style="color:var(--po)">26 minutes</strong></div>
+        </div>
+        <div class="shift-card" style="border-color:var(--ba-b)">
+          <div class="shift-role-label" style="color:var(--ba)">🟣 Business Analyst</div>
+          <div class="shift-before"><strong style="color:#6b6b90">Before:</strong> Writing user stories, documenting architecture, translating PO intent to developer language. Repeatedly.</div>
+          <div class="shift-arrow">↓</div>
+          <div class="shift-after" style="color:var(--ba)">Validating correctness of AI-generated artifacts. Checking business rules — not writing documentation.</div>
+          <div class="note-text" style="margin-top:8px">Application design approved in: <strong style="color:var(--ba)">15 minutes</strong></div>
+        </div>
+        <div class="shift-card" style="border-color:var(--dev-b)">
+          <div class="shift-role-label" style="color:var(--dev)">🟢 Developer</div>
+          <div class="shift-before"><strong style="color:#6b6b90">Before:</strong> Interpreting ambiguous specs, making all architecture decisions alone, writing all boilerplate from scratch.</div>
+          <div class="shift-arrow">↓</div>
+          <div class="shift-after" style="color:var(--dev)">Approving structured code plans before generation. Reviewing quality. Catching issues when they're cheap to fix.</div>
+          <div class="note-text" style="margin-top:8px">Unit 1 — 19 files approved and generated: <strong style="color:var(--dev)">90 minutes</strong></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;text-align:center;font-family:var(--df);font-size:clamp(16px,1.8vw,22px);font-weight:700;color:var(--muted);font-optical-sizing:auto">
+        The AI generates. &nbsp;Humans decide. &nbsp;Quality comes from the collaboration.
+      </div>
+    `
+  },
+
+  // ── 14: OUTRO ─────────────────────────────────────────────────
+  {
+    phase: 'retro', cta: 'QUESTIONS?',
+    roles: { po:'Available', ba:'Available', dev:'Available', ai:'Idle' },
+    highlights: [],
+    render: () => `
+      <div class="label">Try it yourself</div>
+      <div class="h1"><em>The artifacts are all here.</em></div>
+      <div class="outro-actions" style="margin-top:20px">
+        <div class="outro-action">
+          <div class="outro-num">01</div>
+          <div class="outro-title">Browse the design artifacts</div>
+          <div class="outro-body">Open <code style="color:var(--ba)">aidlc-docs/</code> in this repository.<br>
+          Requirements, architecture, design docs, code plans — all generated during the session.</div>
+        </div>
+        <div class="outro-action">
+          <div class="outro-num">02</div>
+          <div class="outro-title">Read the complete dialogue</div>
+          <div class="outro-body">Open <code style="color:var(--ai)">aidlc-docs/audit.md</code><br>
+          Every user input and AI response, timestamped, from 10:44 to 17:10.</div>
+        </div>
+        <div class="outro-action">
+          <div class="outro-num">03</div>
+          <div class="outro-title">Run the application</div>
+          <div class="outro-body">
+            <code style="color:var(--dev)">pnpm install</code><br>
+            <code style="color:var(--dev)">pnpm dev</code><br>
+            <code style="color:var(--muted)">→ localhost:8787</code>
+          </div>
+        </div>
+      </div>
+      <div class="q-mark">?</div>
+    `
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  SIMULATION ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+const revealed = new Set(); // tracks which question steps have been revealed
+let current = 0;
+let busy = false;
+
+const stage = document.getElementById('stage');
+const btnNext = document.getElementById('btn-next');
+const btnBack = document.getElementById('btn-back');
+const stepDots = document.getElementById('step-dots');
+const stepLabel = document.getElementById('step-label');
+const phaseCrumb = document.getElementById('phase-crumb');
+
+// Build dots
+STEPS.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'sdot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goTo(i));
+  stepDots.appendChild(d);
+});
+
+function renderStep(i, direction = 1) {
+  const step = STEPS[i];
+  const isRevealed = revealed.has(i);
+
+  // Create new frame
+  const frame = document.createElement('div');
+  frame.className = 'frame';
+  frame.style.transform = `translateX(${direction * 40}px)`;
+  frame.style.opacity = '0';
+  frame.innerHTML = step.render(isRevealed);
+  stage.appendChild(frame);
+
+  // Exit old frame
+  const old = stage.querySelector('.frame.active');
+  if (old) {
+    old.classList.remove('active');
+    old.classList.add('exiting');
+    old.style.transform = `translateX(${-direction * 40}px)`;
+    setTimeout(() => old.remove(), 450);
+  }
+
+  // Animate in new frame
+  void frame.offsetHeight;
+  frame.classList.add('active');
+
+  // Animate timeline bars if present
+  if (frame.querySelector('.tl-fill')) {
+    setTimeout(() => {
+      frame.querySelectorAll('.tl-fill').forEach(el => {
+        const w = el.style.getPropertyValue('--w') || el.style['--w'];
+        if (w) {
+          el.style.width = '0';
+          void el.offsetHeight;
+          el.style.transition = 'width .8s cubic-bezier(.4,0,.2,1)';
+          el.style.width = w;
+        }
+      });
+    }, 200);
+  }
+
+  // Update phase breadcrumb
+  const phaseMap = { inception: 'Inception', construction: 'Construction', retro: 'Retrospective' };
+  phaseCrumb.querySelectorAll('.seg').forEach(seg => {
+    seg.classList.toggle('active', seg.dataset.seg === step.phase);
+  });
+
+  // Update step indicator
+  const dots = stepDots.querySelectorAll('.sdot');
+  dots.forEach((d, idx) => {
+    d.classList.toggle('active', idx === i);
+    d.classList.toggle('done', idx < i);
+  });
+  stepLabel.textContent = String(i + 1).padStart(2,'0') + ' / ' + String(STEPS.length).padStart(2,'0');
+
+  // Update role bar
+  const roles = step.roles || {};
+  const cells = { po: 'cell-po', ba: 'cell-ba', dev: 'cell-dev', ai: 'cell-ai' };
+  const pips = { po: 'pip-po', ba: 'pip-ba', dev: 'pip-dev', ai: 'pip-ai' };
+  const statuses = { po: 'status-po', ba: 'status-ba', dev: 'status-dev', ai: 'status-ai' };
+  const highlights = step.highlights || [];
+
+  Object.entries(cells).forEach(([role, cellId]) => {
+    const cell = document.getElementById(cellId);
+    const pip = document.getElementById(pips[role]);
+    const statusEl = document.getElementById(statuses[role]);
+    const isHighlighted = highlights.includes(role);
+
+    cell.className = 'role-cell' + (isHighlighted ? ` highlight-${role}` : '');
+    pip.classList.toggle('pulse', isHighlighted);
+    statusEl.textContent = roles[role] || 'Watching';
+    statusEl.style.color = isHighlighted ? `var(--${role})` : 'var(--muted)';
+  });
+
+  // Update next button
+  const isQuestion = step.hasReveal;
+  const cta = isQuestion && isRevealed ? step.ctaAfterReveal : step.cta;
+  const isLast = i === STEPS.length - 1;
+
+  btnNext.textContent = cta || 'NEXT →';
+  btnNext.disabled = isLast;
+  btnNext.style.borderColor = isQuestion && !isRevealed ? 'rgba(245,158,11,.35)' : 'var(--ai-b)';
+  btnNext.style.color = isQuestion && !isRevealed ? 'var(--warn)' : 'var(--ai)';
+  btnNext.style.background = isQuestion && !isRevealed ? 'rgba(245,158,11,.1)' : 'var(--ai-d)';
+
+  btnBack.disabled = i === 0;
+}
+
+function goTo(i, dir) {
+  if (busy || i === current || i < 0 || i >= STEPS.length) return;
+  busy = true;
+  const direction = dir !== undefined ? dir : (i > current ? 1 : -1);
+  current = i;
+  renderStep(i, direction);
+  setTimeout(() => { busy = false; }, 450);
+}
+
+function advance() {
+  const step = STEPS[current];
+  if (step.hasReveal && !revealed.has(current)) {
+    // Reveal answer within same step
+    revealed.add(current);
+    // Re-render same step with reveal
+    const frame = stage.querySelector('.frame.active');
+    if (frame) {
+      const answerBox = frame.querySelector('.answer-box');
+      if (answerBox) {
+        answerBox.classList.add('visible');
+      }
+    }
+    // Update button
+    btnNext.textContent = step.ctaAfterReveal || 'NEXT →';
+    btnNext.style.borderColor = 'var(--ai-b)';
+    btnNext.style.color = 'var(--ai)';
+    btnNext.style.background = 'var(--ai-d)';
+    // Update role statuses to show answer phase
+    ['po','ba','dev'].forEach(role => {
+      const statusEl = document.getElementById('status-' + role);
+      if (statusEl) statusEl.textContent = 'Processing';
+    });
+    document.getElementById('status-ai').textContent = 'Understood';
+    setTimeout(() => {
+      if (!busy) {
+        ['po','ba','dev'].forEach(role => {
+          const statusEl = document.getElementById('status-' + role);
+          const step = STEPS[current];
+          if (statusEl) statusEl.textContent = step.roles?.[role] || 'Watching';
+        });
+      }
+    }, 1800);
+    return;
+  }
+  goTo(current + 1, 1);
+}
+
+btnNext.addEventListener('click', advance);
+btnBack.addEventListener('click', () => goTo(current - 1, -1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault(); advance();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault(); goTo(current - 1, -1);
+  }
+});
+
+// Touch
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) dx < 0 ? advance() : goTo(current - 1, -1);
+}, {passive:true});
+
+// Initial render
+renderStep(0, 1);
+</script>
+</body>
+</html>
