@@ -15,7 +15,7 @@
     "update-snapshots": "vitest run -u"
   },
   "dependencies": {
-    "hono": "4.7.5"
+    "hono": "4.12.21"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
